@@ -15,8 +15,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- SEO dinâmico — preenchido via JS -->
-<title id="page-title">Carregando… | Blog Leanttro</title>
-<meta name="description" id="meta-desc" content="">
+<title id="page-title">Blog Leanttro | Sites, SEO, Automação e Presença Digital</title>
+<meta name="description" id="meta-desc" content="Artigos do blog da Leanttro Tecnologia sobre sites profissionais, SEO, automação com IA, tráfego orgânico e presença digital para empresas.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta name="theme-color" content="#7943e2">
 <meta name="author" content="Leanttro Tecnologia">
@@ -28,17 +28,20 @@
 <meta name="msapplication-TileImage" content="https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779293253/leanttroo_2_uvpqac.png">
 <meta name="msapplication-TileColor" content="#7943e2">
 <link rel="canonical" id="canonical" href="https://www.leanttro.com/conteudo">
+<script>try{var _p=location.pathname.replace(/\/+$/,"");if(/^\/blog\/[^\/]+$/.test(_p))document.getElementById("canonical").setAttribute("href","https://www.leanttro.com"+_p)}catch(e){}</script>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Leanttro Tecnologia">
-<meta property="og:title" id="og-title" content="">
-<meta property="og:description" id="og-desc" content="">
-<meta property="og:image" id="og-image" content="">
+<meta property="og:title" id="og-title" content="Blog Leanttro | Sites, SEO, Automação e Presença Digital">
+<meta property="og:description" id="og-desc" content="Artigos sobre sites profissionais, SEO, automação com IA e tráfego orgânico para empresas.">
+<meta property="og:image" id="og-image" content="https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779207400/leanttro_bohuce.png">
+<meta property="og:image:alt" id="og-image-alt" content="Blog Leanttro">
 <meta property="og:url" id="og-url" content="">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" id="tw-title" content="">
-<meta name="twitter:description" id="tw-desc" content="">
-<meta name="twitter:image" id="tw-image" content="">
+<meta name="twitter:title" id="tw-title" content="Blog Leanttro | Sites, SEO, Automação e Presença Digital">
+<meta name="twitter:description" id="tw-desc" content="Artigos sobre sites profissionais, SEO, automação com IA e tráfego orgânico para empresas.">
+<meta name="twitter:image" id="tw-image" content="https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779207400/leanttro_bohuce.png">
 <!-- JSON-LD: preenchido via JS após carregar o post -->
 <script id="json-ld" type="application/ld+json">{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,6 +77,7 @@ header.sh{height:auto;position:relative;z-index:30;width:100%;background:#7943e2
 
 /* ── CAPA ── */
 .post-cover{margin:26px 0 0}.post-cover img{width:100%;max-height:440px;object-fit:cover;border-radius:14px;box-shadow:0 12px 30px #39136d1f;display:block}
+@media(min-width:1001px){.post-cover img{width:380px;height:380px;max-height:none}}
 
 /* ── LAYOUT ── */
 .post-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start;padding:34px 0 20px}
@@ -175,7 +179,7 @@ footer{background:linear-gradient(110deg,#100a20,#1c0b3b);color:#fff;padding:28p
   <div class="container crumbs"><a href="/">Home</a> &nbsp;›&nbsp; <a href="/conteudo">Conteúdo</a> &nbsp;›&nbsp; <span id="bc-titulo"></span></div>
 
   <div class="container">
-    <div class="post-cover" id="post-cover" hidden><img id="cover-img" src="" alt=""></div>
+    <div class="post-cover" id="post-cover" hidden><img id="cover-img" src="" alt="" fetchpriority="high" decoding="async"></div>
 
     <div class="post-layout">
       <main class="post-main" id="post-main">
@@ -275,7 +279,7 @@ function mdToHtml(md){
     .replace(/`([^`]+)`/g,'<code>$1</code>')
     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
     .replace(/\*(.+?)\*/g,'<em>$1</em>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1" loading="lazy" decoding="async">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/^\s*[-*] (.+)$/gm,'<li>$1</li>')
     .replace(/^\d+\. (.+)$/gm,'<li>$1</li>')
@@ -295,10 +299,10 @@ function injectJsonLd(post){
       {
         "@type":"Article","@id":`${url}#article`,
         "headline":post.titulo,"description":post.resumo||'',
-        "image":post.imagem_url?{"@type":"ImageObject","url":post.imagem_url}:undefined,
+        "image":post.imagem_url?[post.imagem_url]:undefined,"thumbnailUrl":post.imagem_url||undefined,"isAccessibleForFree":true,"wordCount":(post.conteudo||'').split(/\s+/).filter(Boolean).length||undefined,
         "datePublished":post.publicado_em||post.criado_em||undefined,
         "dateModified":post.updated_em||post.publicado_em||post.criado_em||undefined,
-        "author":{"@type":"Person","name":"Leandro Andrade","url":"https://www.leanttro.com/"},
+        "author":{"@type":"Person","name":"Leandro Andrade","url":"https://www.leanttro.com/","worksFor":{"@id":"https://www.leanttro.com/#organization"}},
         "publisher":{"@type":"Organization","@id":"https://www.leanttro.com/#organization","name":"Leanttro Tecnologia",
           "logo":{"@type":"ImageObject","url":"https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779207400/leanttro_bohuce.png"}},
         "mainEntityOfPage":{"@type":"WebPage","@id":url},
@@ -323,7 +327,8 @@ function injectJsonLd(post){
 function updateSeo(post){
   const url = `https://www.leanttro.com/blog/${post.slug}`;
   const title = `${post.titulo} | Blog Leanttro`;
-  const desc = post.resumo || 'Artigo do blog da Leanttro Tecnologia — SEO, automações e tráfego orgânico.';
+  let desc = (post.resumo || 'Artigo do blog da Leanttro Tecnologia — SEO, automações e tráfego orgânico.').replace(/\s+/g,' ').trim();
+  if(desc.length>158) desc = desc.slice(0,155).replace(/\s+\S*$/,'')+'…';
   const img = post.imagem_url || 'https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779207400/leanttro_bohuce.png';
   $('page-title').textContent = title; document.title = title;
   $('meta-desc').setAttribute('content',desc);
@@ -332,6 +337,12 @@ function updateSeo(post){
   $('og-image').setAttribute('content',img);  $('og-url').setAttribute('content',url);
   $('tw-title').setAttribute('content',title); $('tw-desc').setAttribute('content',desc);
   $('tw-image').setAttribute('content',img);
+  $('og-image-alt').setAttribute('content',post.titulo);
+  const addMeta=(prop,val)=>{if(!val)return;const m=document.createElement('meta');m.setAttribute('property',prop);m.setAttribute('content',val);document.head.appendChild(m)};
+  addMeta('article:published_time',post.publicado_em||post.criado_em);
+  addMeta('article:modified_time',post.updated_em||post.publicado_em||post.criado_em);
+  addMeta('article:section',CAT_LABELS[post.categoria]||post.categoria);
+  (post.tags||[]).forEach(t=>addMeta('article:tag',t));
 }
 
 // ── Propaganda no meio do artigo (depois do 3º bloco, se o texto for longo) ────
@@ -436,6 +447,8 @@ async function init(){
   }catch(e){
     $('loading-state').hidden = true;
     $('error-state').hidden = false;
+    $('page-title').textContent = document.title = 'Post não encontrado | Blog Leanttro';
+    document.querySelector('meta[name="robots"]').setAttribute('content','noindex, follow');
   }
 }
 init();
