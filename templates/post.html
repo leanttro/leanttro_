@@ -67,6 +67,8 @@ header.sh{height:auto;position:relative;z-index:30;width:100%;background:#7943e2
 /* ── FAIXA DE PROPAGANDA (topo) ── */
 .notice{background:linear-gradient(90deg,#7c39ee,#6330d4);color:white;text-align:center;padding:12px 16px;font-size:12px;font-weight:700}.notice-inner{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}.notice a{background:#170b2b;color:white;padding:8px 15px;border-radius:25px;font-size:11px;font-weight:800;white-space:nowrap}
 
+/* anti-espaço roxo: impede anúncios automáticos do Google de abrirem vão dentro do topo e esconde anúncios sem preenchimento */
+.notice .google-auto-placed,.notice ins,.notice iframe,header.sh .google-auto-placed,header.sh ins,header.sh iframe,ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
 /* ── HERO DO POST ── */
 .profile-hero{background:linear-gradient(110deg,#eee9ff 0%,#e6edff 52%,#e3f5f4 100%);position:relative;overflow:hidden}.profile-hero:after{content:"";position:absolute;right:-60px;top:-100px;width:360px;height:430px;border:2px solid #fff8;border-radius:90px;transform:rotate(35deg);box-shadow:0 0 0 45px #fff2,0 0 0 90px #fff2}
 .post-hero{position:relative;z-index:1;padding:46px 0 44px;max-width:860px}
@@ -153,7 +155,7 @@ footer{background:linear-gradient(110deg,#100a20,#1c0b3b);color:#fff;padding:28p
 <header class="sh"><div class="sh-wrap"><a class="sh-logo" href="/" aria-label="Leanttro"><img src="https://res.cloudinary.com/dhu1cqvrb/image/upload/f_auto,q_auto,h_80/v1779207400/leanttro_bohuce.png" alt="Leanttro" height="40"></a><nav class="sh-menu" id="shMenu" aria-label="Principal"><a href="/plataformas">Plataformas</a><a href="/sites">Sites</a><a href="/loja">Loja</a><a class="active" href="/conteudo">Conteúdo</a></nav><a class="sh-wa" href="https://wa.me/5511913324827?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Leanttro." target="_blank" rel="noopener">WhatsApp</a><button class="sh-toggle" id="shToggle" aria-label="Abrir menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 
 <!-- PROPAGANDA #1 — faixa no topo -->
-<div class="notice"><div class="container notice-inner"><span>✦ &nbsp;Quer aparecer no Google sem pagar anúncio? Sites a partir de R$499.</span><a href="https://wa.me/5511913324827?text=Vi%20um%20artigo%20no%20blog%20da%20Leanttro%20e%20quero%20saber%20mais" target="_blank" rel="noopener">Falar no WhatsApp →</a></div></div>
+<div class="notice"><div class="container notice-inner"><span>✦ &nbsp;Quer aparecer no Google sem pagar anúncio? Sites a partir de R$700,00.</span><a href="https://wa.me/5511913324827?text=Vi%20um%20artigo%20no%20blog%20da%20Leanttro%20e%20quero%20saber%20mais" target="_blank" rel="noopener">Falar no WhatsApp →</a></div></div>
 
 <!-- CARREGANDO -->
 <div id="loading-state" class="state"><div class="spinner"></div>Carregando artigo…</div>
@@ -207,7 +209,7 @@ footer{background:linear-gradient(110deg,#100a20,#1c0b3b);color:#fff;padding:28p
 
       <aside class="post-sidebar">
         <!-- PROPAGANDA #2 — sidebar -->
-        <section class="promo-side"><div class="rocket">🚀</div><h3>Quer aparecer no Google também?</h3><p>Sites, hubs e automações que geram tráfego orgânico — a partir de R$499.</p><a href="https://wa.me/5511913324827?text=Vi%20um%20artigo%20no%20blog%20da%20Leanttro%20e%20quero%20saber%20mais" target="_blank" rel="noopener">Falar no WhatsApp &nbsp; →</a></section>
+        <section class="promo-side"><div class="rocket">🚀</div><h3>Quer aparecer no Google também?</h3><p>Sites, hubs e automações que geram tráfego orgânico — a partir de R$700,00.</p><a href="https://wa.me/5511913324827?text=Vi%20um%20artigo%20no%20blog%20da%20Leanttro%20e%20quero%20saber%20mais" target="_blank" rel="noopener">Falar no WhatsApp &nbsp; →</a></section>
         <section class="panel"><h2 class="panel-title"><span class="ico">✎</span> Leia também</h2>
           <div class="sidebar-posts" id="sidebar-posts"><div style="color:var(--muted);font-size:12px">Carregando…</div></div>
         </section>
@@ -353,7 +355,7 @@ function inserirPromoNoMeio(){
   if(blocos.length < 6) return;
   const promo = document.createElement('aside');
   promo.className = 'inline-promo';
-  promo.innerHTML = `<div class="ip-ico">✦</div><div><strong>Quer aparecer no Google também?</strong><span>Sites, hubs e automações que geram tráfego orgânico — a partir de R$499.</span></div><a href="${WA_POST}" target="_blank" rel="noopener">Falar no WhatsApp →</a>`;
+  promo.innerHTML = `<div class="ip-ico">✦</div><div><strong>Quer aparecer no Google também?</strong><span>Sites, hubs e automações que geram tráfego orgânico — a partir de R$700,00.</span></div><a href="${WA_POST}" target="_blank" rel="noopener">Falar no WhatsApp →</a>`;
   blocos[2].insertAdjacentElement('afterend', promo);
 }
 
