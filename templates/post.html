@@ -34,7 +34,7 @@
 <meta property="og:site_name" content="Leanttro Tecnologia">
 <meta property="og:title" id="og-title" content="Blog Leanttro | Sites, SEO, Automação e Presença Digital">
 <meta property="og:description" id="og-desc" content="Artigos sobre sites profissionais, SEO, automação com IA e tráfego orgânico para empresas.">
-<meta property="og:image" id="og-image" content="https://leanttro.com/midia/ea908ee9d99fa528.webp">
+<meta property="og:image" id="og-image" content="https://leanttro.com/midia/75678fc30defea42.webp">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:alt" id="og-image-alt" content="Blog Leanttro">
 <meta property="og:url" id="og-url" content="">
@@ -42,7 +42,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" id="tw-title" content="Blog Leanttro | Sites, SEO, Automação e Presença Digital">
 <meta name="twitter:description" id="tw-desc" content="Artigos sobre sites profissionais, SEO, automação com IA e tráfego orgânico para empresas.">
-<meta name="twitter:image" id="tw-image" content="https://leanttro.com/midia/ea908ee9d99fa528.webp">
+<meta name="twitter:image" id="tw-image" content="https://leanttro.com/midia/75678fc30defea42.webp">
 <!-- JSON-LD: preenchido via JS após carregar o post -->
 <script id="json-ld" type="application/ld+json">{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -337,9 +337,8 @@ function updateSeo(post){
   $('meta-desc').setAttribute('content',desc);
   $('canonical').setAttribute('href',url);
   $('og-title').setAttribute('content',title); $('og-desc').setAttribute('content',desc);
-  $('og-image').setAttribute('content',img);  $('og-url').setAttribute('content',url);
+  $('og-url').setAttribute('content',url);
   $('tw-title').setAttribute('content',title); $('tw-desc').setAttribute('content',desc);
-  $('tw-image').setAttribute('content',img);
   $('og-image-alt').setAttribute('content',post.titulo);
   const addMeta=(prop,val)=>{if(!val)return;const m=document.createElement('meta');m.setAttribute('property',prop);m.setAttribute('content',val);document.head.appendChild(m)};
   addMeta('article:published_time',post.publicado_em||post.criado_em);
@@ -440,9 +439,9 @@ async function init(){
   if(!slug || slug==='blog'){ window.location.href='/conteudo'; return; }
   try{
     const r = await fetch(`${API_BASE}/api/blog/${encodeURIComponent(slug)}`);
-    if(!r.ok) throw new Error('not found');
+    if(!r.ok){ const err = new Error('not found'); err.status = r.status; throw err; }
     const post = await r.json();
-    if(post.erro) throw new Error(post.erro);
+    if(post.erro){ const err = new Error(post.erro); err.status = 404; throw err; }
     $('loading-state').hidden = true;
     $('post-wrapper').hidden = false;
     renderPost(post);
@@ -451,7 +450,8 @@ async function init(){
     $('loading-state').hidden = true;
     $('error-state').hidden = false;
     $('page-title').textContent = document.title = 'Post não encontrado | Blog Leanttro';
-    document.querySelector('meta[name="robots"]').setAttribute('content','noindex, follow');
+    // noindex só quando o post realmente não existe (404). Falha de rede/bloqueio não deve desindexar a página.
+    if(e && e.status === 404) document.querySelector('meta[name="robots"]').setAttribute('content','noindex, follow');
   }
 }
 init();
