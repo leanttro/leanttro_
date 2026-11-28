@@ -414,6 +414,7 @@ def robots_txt():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /admin\n"
+        "Allow: /api/blog\n"
         "Disallow: /api/\n"
         "Disallow: /webhook/\n"
         "Disallow: /pedidos\n"
