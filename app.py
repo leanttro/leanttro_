@@ -190,10 +190,12 @@ def limpar_midia():
     consultas += [
         "SELECT r.m[1] AS n FROM rs_artes t, regexp_matches(coalesce(t.imagem_url,''), '/midia/([a-f0-9]{16})[.]webp', 'g') AS r(m)",
         "SELECT r.m[1] AS n FROM rs_config t, regexp_matches(coalesce(t.valor,''), '/midia/([a-f0-9]{16})[.]webp', 'g') AS r(m)",
+        "SELECT r.m[1] AS n FROM po_config t, regexp_matches(coalesce(t.valor,''), '/midia/([a-f0-9]{16})[.]webp', 'g') AS r(m)",
     ]
     usados = set()
     try:
         _rs_init()
+        _po_init()
         conn = get_db(); cur = conn.cursor()
         for q in consultas:
             cur.execute(q)
@@ -703,6 +705,108 @@ def admin_rs_excluir(cid):
     for u in urls:
         _apagar_midia(u)
     _rs_invalidar()
+    return jsonify({"ok": True})
+
+# ─── POSTAGEM OTIMIZADA: página pública (/postagem-otimizada) e admin ─────────
+# Fotos e links dos exemplos ficam na tabela po_config (criada sozinha, sem SQL na mão).
+# Os links já existentes entram como valor inicial. Nada aqui apaga dados ou arquivos.
+_po_lock  = threading.Lock()
+_po_ready = False
+_po_cache = {"data": None, "t": 0.0}
+
+PO_EXEMPLOS = [(1, "Apresentação comercial"), (2, "MEI e tecnologia")]
+PO_CANAIS   = ["blog", "reels", "youtube", "google", "stories", "pagina"]
+PO_DEFAULTS = {"ex%d_%s_%s" % (_n, _c, _t): "" for _n, _ in PO_EXEMPLOS for _c in PO_CANAIS for _t in ("img", "url")}
+PO_DEFAULTS.update({
+    "hero_img": "",
+    "ex1_blog_url":    "https://www.leanttro.com/blog/apresentacao-comercial-profissional",
+    "ex1_reels_url":   "https://www.instagram.com/p/DgQsRuOPMWF/",
+    "ex1_youtube_url": "https://www.youtube.com/watch?v=6HtR7mSFrFk",
+    "ex1_google_url":  "https://share.google/yGNq5UAnDhcJzsZyg",
+    "ex1_stories_url": "https://www.instagram.com/leanttro/",
+    "ex1_pagina_url":  "https://www.leanttro.com/blog/apresentacao-comercial-profissional",
+})
+PO_KEYS = set(PO_DEFAULTS)
+
+def _po_init():
+    """Cria a tabela na primeira vez e grava os valores iniciais (só onde ainda não existe valor)."""
+    global _po_ready
+    if _po_ready:
+        return
+    with _po_lock:
+        if _po_ready:
+            return
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("CREATE TABLE IF NOT EXISTS po_config (chave TEXT PRIMARY KEY, valor TEXT NOT NULL DEFAULT '')")
+        for k, v in PO_DEFAULTS.items():
+            cur.execute("INSERT INTO po_config (chave, valor) VALUES (%s, %s) ON CONFLICT (chave) DO NOTHING", (k, v))
+        conn.commit(); cur.close(); conn.close()
+        _po_ready = True
+
+def _po_config_efetiva(cur):
+    cfg = dict(PO_DEFAULTS)
+    cur.execute("SELECT chave, valor FROM po_config")
+    for r in cur.fetchall():
+        if r["chave"] in PO_KEYS:
+            cfg[r["chave"]] = r["valor"]
+    return cfg
+
+def _po_publico():
+    c = _po_cache
+    if c["data"] is not None and _time.time() - c["t"] < 300:
+        return c["data"]
+    _po_init()
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cfg = _po_config_efetiva(cur)
+    finally:
+        cur.close(); conn.close()
+    c["data"] = cfg; c["t"] = _time.time()
+    return cfg
+
+@app.route("/postagem-otimizada")
+def pagina_postagem_otimizada():
+    cfg = _po_publico()
+    canonical = _rs_base() + "/postagem-otimizada"
+    og = cfg.get("hero_img") or next((cfg[k] for k in sorted(cfg) if k.endswith("_img") and cfg[k]), "")
+    exemplos = [{"n": n, "titulo": t} for n, t in PO_EXEMPLOS]
+    return render_template("postagemotimizada.html", cfg=cfg, exemplos=exemplos,
+                           canonical=canonical, og_image=_rs_abs(og))
+
+@app.route("/postagemotimizada")
+@app.route("/postagemotimizada.html")
+def pagina_postagem_otimizada_alias():
+    return redirect("/postagem-otimizada", code=301)
+
+@app.route("/admin/po", methods=["GET"])
+@token_required
+def admin_po_get():
+    _po_init()
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cfg = _po_config_efetiva(cur)
+    finally:
+        cur.close(); conn.close()
+    return jsonify({"config": cfg})
+
+@app.route("/admin/po/config", methods=["PUT"])
+@token_required
+def admin_po_config():
+    d = request.get_json(silent=True) or {}
+    _po_init()
+    novos = {}
+    for k in PO_KEYS:
+        if k in d:
+            novos[k] = _rs_url_ok(str(d[k] or ""))     # só http(s):// ou /midia/...; senão vira vazio
+    conn = get_db(); cur = conn.cursor()
+    try:
+        for k, v in novos.items():
+            cur.execute("INSERT INTO po_config (chave, valor) VALUES (%s, %s) "
+                        "ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor", (k, v))
+        conn.commit()
+    finally:
+        cur.close(); conn.close()
+    _po_cache["data"] = None
     return jsonify({"ok": True})
 
 # ─── PÁGINAS ──────────────────────────────────────────────────────────────────
