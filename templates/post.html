@@ -332,13 +332,14 @@ function updateSeo(post){
   const title = `${post.titulo} | Blog Leanttro`;
   let desc = (post.resumo || 'Artigo do blog da Leanttro Tecnologia — SEO, automações e tráfego orgânico.').replace(/\s+/g,' ').trim();
   if(desc.length>158) desc = desc.slice(0,155).replace(/\s+\S*$/,'')+'…';
-  const img = post.imagem_url || 'https://res.cloudinary.com/dhu1cqvrb/image/upload/v1779207400/leanttro_bohuce.png';
+  const img = post.imagem_url || 'https://leanttro.com/midia/75678fc30defea42.webp';
   $('page-title').textContent = title; document.title = title;
   $('meta-desc').setAttribute('content',desc);
   $('canonical').setAttribute('href',url);
   $('og-title').setAttribute('content',title); $('og-desc').setAttribute('content',desc);
-  $('og-url').setAttribute('content',url);
+  $('og-image').setAttribute('content',img);  $('og-url').setAttribute('content',url);
   $('tw-title').setAttribute('content',title); $('tw-desc').setAttribute('content',desc);
+  $('tw-image').setAttribute('content',img);
   $('og-image-alt').setAttribute('content',post.titulo);
   const addMeta=(prop,val)=>{if(!val)return;const m=document.createElement('meta');m.setAttribute('property',prop);m.setAttribute('content',val);document.head.appendChild(m)};
   addMeta('article:published_time',post.publicado_em||post.criado_em);
