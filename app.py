@@ -718,9 +718,50 @@ def pagina_conteudo():
 def pagina_blog():
     return redirect("/conteudo", code=301)
 
+def _set_meta_content(html, meta_id, valor):
+    """Troca o content="" da <meta id="meta_id"> no HTML (o WhatsApp não executa JS, só lê o HTML)."""
+    from html import escape as _esc
+    return re.sub(
+        r'(<meta\b[^>]*\bid="%s"[^>]*\bcontent=")[^"]*(")' % re.escape(meta_id),
+        lambda m: m.group(1) + _esc(valor, quote=True) + m.group(2),
+        html, count=1)
+
 @app.route("/blog/<slug>")
 def pagina_post(slug):
-    return render_template("post.html")
+    html = render_template("post.html")
+    # Preview de compartilhamento (WhatsApp, Facebook, LinkedIn...): usa a capa e o título do próprio post.
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT titulo, resumo, imagem_url FROM blog_posts WHERE slug = %s AND publicado = true", (slug,))
+        p = cur.fetchone()
+        cur.close(); conn.close()
+    except Exception:
+        p = None
+    if not p:
+        return html
+    titulo = f"{p['titulo']} | Blog Leanttro"
+    desc = re.sub(r"\s+", " ", p.get("resumo") or "").strip()
+    if len(desc) > 158:
+        desc = re.sub(r"\s+\S*$", "", desc[:155]) + "…"
+    url = f"https://www.leanttro.com/blog/{slug}"
+    html = _set_meta_content(html, "og-title", titulo)
+    html = _set_meta_content(html, "tw-title", titulo)
+    html = _set_meta_content(html, "og-url", url)
+    if desc:
+        html = _set_meta_content(html, "og-desc", desc)
+        html = _set_meta_content(html, "tw-desc", desc)
+    html = _set_meta_content(html, "og-image-alt", p["titulo"])
+    img = (p.get("imagem_url") or "").strip()
+    if img.startswith("/"):
+        img = _base_url() + img
+    if img.startswith(("http://", "https://")):
+        html = _set_meta_content(html, "og-image", img)
+        html = _set_meta_content(html, "tw-image", img)
+        ext = img.split("?")[0].rsplit(".", 1)[-1].lower()
+        tipo = {"webp": "image/webp", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif"}.get(ext)
+        html = re.sub(r'<meta property="og:image:type" content="[^"]*">',
+                      f'<meta property="og:image:type" content="{tipo}">' if tipo else "", html, count=1)
+    return html
 
 @app.route("/categoria/<slug>")
 def pagina_categoria(slug):
