@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#190d2d">
+<meta name="description" content="Uma pauta. Várias formas de aparecer. Conheça a Postagem Otimizada da Leanttro.">
+<title>Postagem Otimizada | Leanttro</title>
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="website"><meta property="og:title" content="Postagem Otimizada | Leanttro"><meta property="og:description" content="Uma pauta. Várias formas de aparecer. Conheça a Postagem Otimizada da Leanttro."><meta property="og:url" content="{{ canonical }}">{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#7138e8;--purple2:#8d35ff;--deep:#190d2d;--ink:#171127;
+  --lav:#f3edff;--lav2:#e8dcff;--white:#fff;--line:#dfd0ff;
+  --shadow:0 14px 36px rgba(83,35,164,.12);--radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f7f2ff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.container{width:min(1200px,calc(100% - 64px));margin:auto}
+.topbar{height:76px;display:flex;align-items:center;position:relative;z-index:10;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(113,56,232,.12)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{width:178px;height:auto;display:block;object-fit:contain}
+.navlinks{display:flex;align-items:center;gap:42px;font-size:14px;font-weight:750}
+.navlinks a{transition:color .2s}
+.navlinks a:hover{color:var(--purple)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:14px 23px;background:linear-gradient(105deg,#7138e8,#8a20ff);color:#fff;font-weight:800;font-size:14px;box-shadow:0 9px 22px rgba(113,56,232,.23);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.btn:hover{transform:translateY(-2px);box-shadow:0 13px 26px rgba(113,56,232,.32)}
+.btn .arrow{font-size:19px;line-height:10px}
+.menu-toggle{display:none;background:none;border:0;color:var(--ink);font-size:28px;cursor:pointer}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#f8f3ff 0%,#f2eaff 46%,#d8c0ff 100%);min-height:550px;padding:58px 0 62px}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.hero:before{width:650px;height:650px;right:-170px;top:-270px;border-radius:50%;border:1px solid rgba(113,56,232,.2);box-shadow:0 0 0 35px rgba(113,56,232,.035),0 0 0 75px rgba(113,56,232,.035)}
+.hero:after{height:230px;width:780px;right:-120px;bottom:-155px;transform:rotate(-17deg);background:linear-gradient(100deg,transparent,rgba(113,56,232,.23),rgba(113,56,232,.04));filter:blur(2px)}
+.hero-grid{display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:24px}
+.eyebrow{display:inline-flex;align-items:center;border-radius:999px;padding:8px 17px;background:linear-gradient(90deg,#7138e8,#8d19fa);color:#fff;font-size:13px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
+.hero h1{font-size:clamp(42px,5.4vw,72px);line-height:.98;letter-spacing:-3.7px;margin:18px 0 16px;font-weight:950;max-width:590px}
+.gradient{background:linear-gradient(90deg,#7138e8,#a000f4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy{font-size:18px;line-height:1.35;max-width:540px;margin:0 0 12px}
+.hero-strong{font-weight:850;line-height:1.35;margin:12px 0 22px}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero-art{position:relative;min-height:420px;display:flex;align-items:center;justify-content:center}
+.hero-art-image-wrap{min-height:0;width:100%;}
+.hero-art-image{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(50,15,100,.16));}
+.glow{position:absolute;width:82%;height:62%;border-radius:50%;background:#7d28ff;filter:blur(80px);opacity:.3;bottom:8%}
+.orbit{position:absolute;width:95%;height:65%;border:2px solid rgba(132,47,255,.65);border-radius:50%;transform:rotate(-13deg);filter:drop-shadow(0 0 8px #9d4bff)}
+.laptop{position:absolute;width:57%;height:60%;left:28%;top:23%;transform:perspective(900px) rotateY(-12deg) rotateX(3deg);background:linear-gradient(145deg,#171525,#454052 70%,#100e18);border:7px solid #292536;border-radius:16px 16px 9px 9px;padding:10px;box-shadow:0 24px 30px rgba(22,8,47,.3);z-index:2}
+.screen{height:100%;background:#fff;border-radius:5px;overflow:hidden;padding:12px;color:#251c3c}
+.screen-top{height:14px;border-bottom:1px solid #e7e0f1;font-size:7px;color:#777;display:flex;justify-content:space-between}
+.screen-hero{height:78px;margin:12px 0;background:linear-gradient(110deg,#d9d2ff,#9d8bff 50%,#e8e2ff);border-radius:5px;display:flex;align-items:end;padding:8px;font-size:10px;font-weight:900;color:#21123e}
+.screen-lines{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.screen-lines i{height:7px;border-radius:4px;background:#e9e4f1;display:block;margin:6px 0}
+.laptop-base{position:absolute;z-index:3;left:23%;top:81%;width:68%;height:18px;background:linear-gradient(#c9c5d1,#777482 45%,#d9d5e0);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);border-radius:0 0 10px 10px;box-shadow:0 12px 16px #38166a55}
+.phone{position:absolute;z-index:4;width:112px;height:220px;border:7px solid #191622;border-radius:24px;background:#21113e;padding:8px;box-shadow:0 18px 26px #2a0e4d55}
+.phone:before{content:"";position:absolute;width:38px;height:9px;border-radius:0 0 8px 8px;background:#191622;left:50%;top:-1px;transform:translateX(-50%)}
+.phone.one{left:13%;top:18%;transform:rotate(-7deg)}
+.phone.two{right:4%;top:34%;transform:rotate(8deg);width:100px;height:194px}
+.phone-inner{height:100%;border-radius:12px;background:linear-gradient(155deg,#180b34,#7430d8 55%,#211044);color:#fff;padding:25px 8px 8px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.phone-inner strong{font-size:13px;line-height:1.1}
+.play{width:34px;height:34px;border-radius:50%;background:#8e27ff;display:grid;place-items:center;margin:auto;font-size:13px;box-shadow:0 0 20px #a44dff}
+.float-card{position:absolute;z-index:5;background:rgba(255,255,255,.96);border:1px solid #e2d5ff;border-radius:13px;padding:12px 14px;box-shadow:0 12px 25px #41177b2b;color:#201631}
+.float-card b{display:block;font-size:13px}.float-card small{font-size:10px;color:#71687d}
+.float-card.blog{right:14%;top:4%;transform:rotate(7deg)}
+.float-card.google{right:-1%;bottom:9%;transform:rotate(5deg)}
+.float-card.reels{left:3%;top:2%;transform:rotate(-7deg)}
+.mini-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#eee3ff;color:#7624eb;margin-right:7px;font-weight:900}
+.channels{position:relative;margin-top:-1px;padding:0 0 42px;background:linear-gradient(135deg,#f1e7ff,#fff 55%,#f3eaff)}
+.channel-panel{position:relative;top:-1px;background:rgba(255,255,255,.88);border:1px solid #dfceff;border-radius:26px;padding:0 22px 20px;box-shadow:var(--shadow)}
+.section-pill{display:table;margin:-1px auto 8px;transform:translateY(0);background:linear-gradient(90deg,#7138e8,#9300f4);color:#fff;padding:7px 20px;border-radius:0 0 18px 18px;font-size:13px;font-weight:900}
+.section-title{text-align:center;font-size:clamp(25px,3vw,35px);letter-spacing:-1.2px;margin:0 0 3px;font-weight:900}
+.section-sub{text-align:center;margin:0 auto 16px;font-size:16px}
+.channel-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.channel{border:1px solid #dfceff;border-radius:17px;background:linear-gradient(145deg,#fff,#faf7ff);padding:16px 9px 13px;text-align:center;box-shadow:0 5px 13px rgba(88,38,161,.06);transition:.2s;cursor:pointer;min-height:126px}
+.channel:hover,.channel.selected{border-color:#8b3cff;box-shadow:0 8px 22px rgba(113,56,232,.17);transform:translateY(-3px)}
+.channel .ico{height:37px;font-size:29px;color:#7826f0;font-weight:900;line-height:1.2}
+.channel b{display:block;font-size:14px;margin:4px 0 7px}
+.channel small{display:block;font-size:12px;line-height:1.25}
+.choice-note{text-align:center;margin:16px 0 0;font-size:14px;color:#3b3150}
+.choice-note strong{color:#7024df}
+.workflow{padding:52px 0;background:linear-gradient(110deg,#fbf8ff,#f1e8ff)}
+.workflow-grid{display:grid;grid-template-columns:1.05fr 2.95fr;gap:28px;align-items:center}
+.workflow-intro h2{font-size:clamp(28px,3.2vw,39px);line-height:1.02;letter-spacing:-1.5px;margin:13px 0 8px}
+.workflow-intro p{line-height:1.4;margin:0 0 16px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{position:relative;background:rgba(255,255,255,.85);border:1px solid #dfceff;border-radius:15px;padding:28px 13px 17px;text-align:center;min-height:166px;box-shadow:0 7px 15px rgba(91,39,158,.08)}
+.step-num{position:absolute;top:-15px;left:50%;transform:translateX(-50%);height:32px;width:32px;border-radius:50%;display:grid;place-items:center;background:#7625ef;color:#fff;font-weight:900;box-shadow:0 5px 12px #7138e855}
+.step-icon{font-size:26px;color:#7625ef;margin-bottom:8px}
+.step b{display:block;font-size:14px;margin-bottom:8px}
+.step p{font-size:12px;line-height:1.35;margin:0}
+.example{padding:36px 0 40px;background:linear-gradient(110deg,#eee2ff,#fbf8ff 48%,#e9d8ff);border-top:1px solid #e0ceff;border-bottom:1px solid #e0ceff}
+.example-grid{display:grid;grid-template-columns:1.35fr repeat(5,1fr);gap:10px;align-items:stretch}
+.example-intro{padding:9px 8px 0 0}
+.example-intro h2{font-size:27px;line-height:1.04;letter-spacing:-1px;margin:13px 0 10px}
+.example-intro p{font-size:13px;line-height:1.35;margin:0 0 14px}
+.example-card{background:rgba(255,255,255,.57);border:1px solid #e1d0ff;border-radius:18px;padding:12px 10px;text-align:center;box-shadow:0 7px 16px rgba(83,37,144,.07);display:flex;flex-direction:column;align-items:center}
+.mock{height:125px;width:100%;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.mock-browser{width:95%;height:83px;border:5px solid #171323;border-bottom-width:9px;border-radius:7px;background:#fff;box-shadow:0 8px 12px #31105b44;padding:6px;text-align:left}
+.mock-browser:before{content:"";display:block;height:7px;background:#eee8f7;margin:-2px -2px 5px}
+.mock-browser i{display:block;height:5px;background:#e8e2f0;margin:5px 0;border-radius:4px}
+.mock-phone{width:67px;height:119px;border:5px solid #181321;border-radius:15px;background:linear-gradient(150deg,#190d2d,#8232ec);padding:16px 5px 6px;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 7px 13px #32115b44}
+.mock-google{width:94%;height:106px;background:#fff;border-radius:10px;box-shadow:0 6px 15px #32115b33;padding:9px;text-align:left;font-size:9px}
+.mock-google b{font-size:12px}
+.mock-pdf{width:78px;height:105px;background:#fff;border-radius:7px;box-shadow:0 7px 15px #32115b33;display:grid;place-items:center;color:#e42e43;font-size:25px;position:relative}
+.mock-pdf:before{content:"";position:absolute;right:0;top:0;border-top:20px solid #e8dcff;border-left:20px solid transparent}
+.example-card strong{font-size:13px;display:block;margin-bottom:7px}
+.example-card p{font-size:11px;line-height:1.3;margin:0}
+.example-card a{color:#6823dc;font-weight:800}
+.benefits{padding:42px 0;background:linear-gradient(100deg,#f8f4ff,#fff 58%,#eee3ff)}
+.benefits-grid{display:grid;grid-template-columns:1.1fr 1.15fr .85fr;gap:28px;align-items:center}
+.benefit-visual{height:180px;border-radius:17px;background:linear-gradient(135deg,#1b1030,#4e1a9c 55%,#a65cff);position:relative;overflow:hidden;display:grid;place-items:center;color:white}
+.benefit-visual .laptop-small{width:180px;height:112px;border:7px solid #1a1723;border-radius:8px;background:linear-gradient(135deg,#f9f6ff,#d8c7ff);transform:rotate(-8deg);box-shadow:0 18px 30px #10051d88;position:relative}
+.benefit-visual .laptop-small:after{content:"";position:absolute;bottom:-15px;left:-17px;width:210px;height:14px;background:linear-gradient(#ddd,#777);clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+.chart-arrow{position:absolute;font-size:92px;color:#a96aff;right:13%;top:4%;transform:rotate(-13deg);text-shadow:0 0 24px #a45bff}
+.benefit-copy h2{font-size:29px;line-height:1.05;letter-spacing:-1px;margin:12px 0 9px}
+.benefit-copy p{font-size:13px;line-height:1.4;margin:0}
+.benefit-list{list-style:none;padding:0;margin:0;display:grid;gap:13px;font-size:14px;font-weight:700}
+.benefit-list li:before{content:"✓";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#7625ef;color:white;margin-right:10px;font-size:12px}
+.cta{background:linear-gradient(110deg,#150b27,#241044 65%,#160b2b);color:#fff;padding:34px 0}
+.cta-grid{display:grid;grid-template-columns:.85fr 1.5fr auto;gap:30px;align-items:center}
+.cta-logo img{width:180px;filter:brightness(0) invert(1)}
+.cta-logo p{font-size:13px;line-height:1.35;margin:8px 0 0;color:#e3d9f2;max-width:220px}
+.cta-main{border-left:1px solid rgba(255,255,255,.35);padding-left:35px}
+.cta-main h2{font-size:23px;margin:0 0 7px;letter-spacing:-.5px}
+.cta-main p{font-size:13px;line-height:1.4;margin:0;color:#e2d9ee}
+.footer{background:#10081f;color:#fff;border-top:1px solid rgba(255,255,255,.16);padding:17px 0}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:12px;color:#eee7f8}
+.footer-brand{font-size:19px;font-weight:950;font-style:italic;letter-spacing:-1px}
+.footer-brand span{color:#9a48ff}
+.footer-item{display:flex;align-items:center;gap:8px}
+.footer-tag{font-size:10px;color:#cfc2df}
+.mobile-menu{display:none}
+@media(max-width:900px){
+ .container{width:min(100% - 38px,720px)}
+ .topbar{height:68px}.brand img{width:150px}
+ .navlinks{gap:18px;font-size:12px}
+ .hero{padding:44px 0 40px}.hero-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .hero h1{font-size:clamp(40px,6vw,57px);letter-spacing:-2.5px}
+ .hero-copy{font-size:15px}.hero-art{min-height:0}
+ .channel-grid{grid-template-columns:repeat(3,1fr)}
+ .workflow-grid{grid-template-columns:1fr;gap:28px}.steps{gap:10px}
+ .example-grid{grid-template-columns:repeat(3,1fr)}
+ .example-intro{grid-column:1/-1;max-width:440px}
+ .benefits-grid{grid-template-columns:1fr 1fr}.benefit-visual{grid-row:span 2}
+ .cta-grid{grid-template-columns:1fr 1.5fr}.cta-grid>.btn{grid-column:2;justify-self:start}
+ .footer-row{flex-wrap:wrap}
+}
+@media(max-width:620px){
+ .container{width:calc(100% - 34px)}
+ .topbar{height:65px}.brand img{width:145px}
+ .navlinks{display:none}.nav>.btn{display:none}.menu-toggle{display:block}
+ .mobile-menu{position:absolute;top:64px;left:0;right:0;background:#fff;padding:16px 22px 20px;box-shadow:0 14px 20px #28104a22;display:none;flex-direction:column;gap:15px;font-weight:750}
+ .mobile-menu.open{display:flex}
+ .hero{padding:38px 0 22px}
+ .hero-grid{grid-template-columns:1fr}
+ .hero h1{font-size:48px;letter-spacing:-2.7px;max-width:500px}
+ .hero-copy{font-size:16px;max-width:440px}
+ .hero-art{min-height:0;margin-top:5px;max-width:560px;width:100%;margin-inline:auto}
+ .laptop{width:58%;height:56%;left:25%;top:25%}
+ .phone{width:82px;height:166px;border-width:5px;border-radius:19px}
+ .phone.one{left:8%;top:18%}.phone.two{right:3%;top:38%;width:75px;height:150px}
+ .phone-inner{font-size:8px;padding-top:20px}.phone-inner strong{font-size:10px}
+ .float-card{padding:8px 9px}.float-card b{font-size:10px}.float-card small{font-size:8px}
+ .float-card.blog{right:10%;top:0}.float-card.reels{left:0;top:2%}.float-card.google{right:-1%;bottom:2%}
+ .channels{padding-bottom:28px}
+ .channel-panel{padding:0 12px 15px;border-radius:20px}
+ .section-title{font-size:25px;line-height:1.05;margin:8px 4px}
+ .section-sub{font-size:13px;line-height:1.35}
+ .channel-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .channel{min-height:116px;padding:12px 7px}
+ .channel b{font-size:13px}.channel small{font-size:11px}
+ .choice-note{font-size:12px;line-height:1.4}
+ .workflow{padding:34px 0}
+ .workflow-intro h2{font-size:32px}
+ .steps{grid-template-columns:repeat(2,1fr);row-gap:25px}
+ .step{min-height:150px;padding:25px 10px 14px}
+ .example{padding:30px 0}
+ .example-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .example-intro{grid-column:1/-1}
+ .example-intro h2{font-size:29px}
+ .example-card{padding:10px 8px}
+ .mock{height:112px}
+ .benefits{padding:30px 0}
+ .benefits-grid{grid-template-columns:1fr;gap:18px}
+ .benefit-visual{height:165px;grid-row:auto}
+ .benefit-copy h2{font-size:28px}
+ .benefit-list{gap:10px;font-size:13px}
+ .cta{padding:30px 0}
+ .cta-grid{grid-template-columns:1fr;gap:18px}
+ .cta-main{border-left:0;border-top:1px solid #ffffff55;padding:18px 0 0}
+ .cta-grid>.btn{grid-column:auto}
+ .footer-row{justify-content:flex-start;gap:14px}
+ .footer-tag{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+/* ===== AJUSTE: header + hero coloridos e cards azul clarinho ===== */
+.topbar{position:absolute;top:0;left:0;right:0;background:transparent;backdrop-filter:none;border-bottom:0;z-index:20}
+.hero{
+  background:
+    radial-gradient(60% 70% at 85% 55%,rgba(150,70,255,.55),transparent 70%),
+    radial-gradient(40% 50% at 10% 0%,rgba(255,255,255,.75),transparent 70%),
+    linear-gradient(115deg,#f6efff 0%,#e3d0ff 35%,#bc92ff 68%,#8f45f5 100%);
+  padding:120px 0 70px;min-height:620px}
+.hero:before{border:1px solid rgba(255,255,255,.55);box-shadow:0 0 0 35px rgba(255,255,255,.07),0 0 0 75px rgba(255,255,255,.05)}
+.hero:after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),rgba(255,255,255,.05));}
+.hero-copy,.hero-strong{color:#1b1230}
+.channels{background:linear-gradient(180deg,#8f45f5 0,#8f45f5 0,#e9dcff 90px,#f3ecff 100%)}
+.channel-panel{background:#fff;border:1px solid #d6e6fb;box-shadow:0 18px 44px rgba(83,35,164,.22)}
+.channel{background:linear-gradient(145deg,#eef6ff,#e0eeff);border:1px solid #c9ddf7;box-shadow:0 5px 13px rgba(40,100,190,.10)}
+.channel:hover,.channel.selected{border-color:#7a9dff;background:linear-gradient(145deg,#f4f9ff,#d9eaff);box-shadow:0 8px 22px rgba(70,110,220,.22)}
+.channel .ico{color:#6a35e6}
+@media(max-width:900px){.hero{padding:104px 0 40px}}
+@media(max-width:620px){.hero{padding:92px 0 24px}.topbar{background:rgba(243,234,255,.9);backdrop-filter:blur(10px)}}
+
+/* ===== V2: igual à referência ===== */
+body{font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.hero{
+  overflow:hidden;min-height:660px;padding:112px 0 120px;
+  background:
+    radial-gradient(45% 55% at 0% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(40% 60% at 100% 100%,#6a1fe0 0%,rgba(106,31,224,0) 75%),
+    radial-gradient(45% 55% at 78% 42%,rgba(176,120,255,.85) 0%,rgba(176,120,255,0) 72%),
+    radial-gradient(35% 40% at 100% 0%,rgba(205,170,255,.8) 0%,rgba(205,170,255,0) 70%),
+    radial-gradient(40% 40% at 0% 100%,rgba(230,214,255,.95) 0%,rgba(230,214,255,0) 75%),
+    linear-gradient(120deg,#f3ebff 0%,#dcc5ff 45%,#a76bff 80%,#8a3df0 100%)}
+.hero-grid{grid-template-columns:.78fr 1.22fr;gap:0;position:relative}
+.eyebrow{background:linear-gradient(90deg,#6d2cf0,#8a1ff5);font-size:13px;font-weight:800;padding:9px 20px;box-shadow:0 6px 16px rgba(113,56,232,.3)}
+.hero h1{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:clamp(46px,5.9vw,82px);line-height:.96;letter-spacing:-.045em;color:#150e2b;margin:22px 0 18px;max-width:640px}
+.hero h1 .gradient{background:linear-gradient(90deg,#6a2ff0,#9a1cf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy{font-size:18px;line-height:1.4;font-weight:500;color:#1d1433;max-width:470px}
+.hero-strong{font-size:17px;font-weight:800;line-height:1.35;color:#150e2b}
+.hero .btn{background:linear-gradient(100deg,#6a2ff0,#8a1ff5);box-shadow:0 12px 26px rgba(106,47,240,.4);font-weight:800}
+.hero-art-image-wrap{overflow:visible}
+.hero-art-image{width:128%;max-width:none;margin-left:-14%;margin-right:-14%;filter:drop-shadow(0 22px 30px rgba(50,15,100,.25))}
+/* painel dos canais sobe sobre a hero */
+.channels{background:linear-gradient(180deg,transparent 0,transparent 70px,#f3ecff 70px);margin-top:-80px;position:relative;z-index:3}
+@media(max-width:900px){.hero{padding:96px 0 100px}.hero-art-image{width:112%;margin-left:-6%;margin-right:-6%}}
+@media(max-width:620px){
+ .hero-grid{grid-template-columns:1fr}.hero h1{font-size:50px}
+ .hero-art-image{width:118%;margin-left:-9%}.channels{margin-top:-50px}}
+
+/* ===== V3: só desktop (mobile intocado) ===== */
+@media(min-width:901px){
+ .hero{min-height:0;padding:104px 0 96px}
+ .hero-grid{grid-template-columns:.9fr 1.1fr;gap:16px;align-items:center}
+ .hero h1{font-size:clamp(44px,5vw,68px);max-width:none}
+ .hero-copy{max-width:440px}
+ .hero-art-image{width:104%;max-width:none;margin-left:0;margin-right:-4%}
+ .channels{margin-top:-64px}
+}
+
+/* ===== V4: desktop, imagem mais perto do texto ===== */
+@media(min-width:901px){
+ .hero-grid{grid-template-columns:.82fr 1.18fr;gap:0}
+ .hero-art-image{width:112%;margin-left:-9%;margin-right:-3%}
+}
+
+/* ===== V5: desktop, subir conteúdo ===== */
+@media(min-width:901px){
+ .hero{padding:80px 0 84px}
+ .channels{margin-top:-60px}
+}
+
+/* ===== V6: fundo da hero na página toda + seções em caixas ===== */
+body{
+  background:
+    radial-gradient(45% 55% at 0% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(40% 60% at 100% 100%,#6a1fe0 0%,rgba(106,31,224,0) 75%),
+    radial-gradient(45% 55% at 78% 42%,rgba(176,120,255,.85) 0%,rgba(176,120,255,0) 72%),
+    radial-gradient(35% 40% at 100% 0%,rgba(205,170,255,.8) 0%,rgba(205,170,255,0) 70%),
+    radial-gradient(40% 40% at 0% 100%,rgba(230,214,255,.95) 0%,rgba(230,214,255,0) 75%),
+    linear-gradient(120deg,#f3ebff 0%,#dcc5ff 45%,#a76bff 80%,#8a3df0 100%);
+  background-attachment:fixed;background-color:#c9a8ff}
+@media(min-width:901px){.hero{background:transparent}}
+.channels,.workflow,.example,.benefits,.cta{background:transparent;border:0}
+.channels{padding:0 0 28px}
+.workflow,.example,.benefits,.cta{padding:0 0 28px}
+.workflow>.container,.example>.container,.benefits>.container{
+  background:#fff;border:1px solid #d6e6fb;border-radius:26px;
+  box-shadow:0 18px 44px rgba(83,35,164,.22);padding:34px 30px}
+.cta>.container{background:linear-gradient(110deg,#150b27,#241044 65%,#160b2b);border-radius:26px;
+  box-shadow:0 18px 44px rgba(40,10,90,.35);padding:34px 36px}
+.step,.example-card{background:linear-gradient(145deg,#eef6ff,#e0eeff);border:1px solid #c9ddf7;box-shadow:0 5px 13px rgba(40,100,190,.10)}
+.footer{background:rgba(16,8,31,.92)}
+@media(max-width:620px){
+ .workflow>.container,.example>.container,.benefits>.container{padding:26px 16px}
+ .cta>.container{padding:26px 20px}}
+
+/* ===== V7: desktop, subir só a imagem da hero ===== */
+@media(min-width:901px){.hero-art-image{position:relative;top:-36px}}
+
+/* ===== V8: animação inicial da imagem da hero ===== */
+.hero-art-image-wrap{position:relative}
+.hero-art-image{position:relative;z-index:1;transform-origin:50% 55%;
+  animation:heroSwirl 1.6s cubic-bezier(.16,.84,.24,1) .15s both}
+@keyframes heroSwirl{
+  0%{opacity:0;transform:rotate(-16deg) scale(.78);filter:blur(12px) brightness(1.9) drop-shadow(0 0 40px rgba(255,255,255,.9))}
+  45%{opacity:1;transform:rotate(7deg) scale(1.04);filter:blur(0) brightness(1.35) drop-shadow(0 0 34px rgba(190,130,255,.95))}
+  75%{transform:rotate(-2deg) scale(.995);filter:brightness(1.1) drop-shadow(0 12px 30px rgba(150,90,255,.5))}
+  100%{opacity:1;transform:rotate(0) scale(1);filter:brightness(1) drop-shadow(0 22px 30px rgba(50,15,100,.25))}}
+/* anel de luz girando (furacão) */
+.hero-art-image-wrap:before{content:"";position:absolute;z-index:0;pointer-events:none;
+  left:50%;top:50%;width:92%;aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.95) 70deg,rgba(176,110,255,.7) 130deg,rgba(255,255,255,0) 210deg,rgba(255,255,255,0) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 46%,#000 49%,#000 57%,transparent 60%);
+          mask:radial-gradient(circle,transparent 46%,#000 49%,#000 57%,transparent 60%);
+  opacity:0;transform:translate(-50%,-50%) rotate(-120deg) scale(.5);
+  animation:heroRing 1.5s cubic-bezier(.2,.7,.2,1) .1s both}
+@keyframes heroRing{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-120deg) scale(.5)}
+  30%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(420deg) scale(1.2)}}
+/* brilhos */
+.hero-art-image-wrap:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+   radial-gradient(circle at 22% 24%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 14px),
+   radial-gradient(circle at 78% 18%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 16px),
+   radial-gradient(circle at 90% 62%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 13px),
+   radial-gradient(circle at 12% 70%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 15px),
+   radial-gradient(circle at 52% 8%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 12px),
+   radial-gradient(circle at 60% 90%,#fff 0 2px,rgba(255,255,255,.55) 3px,transparent 14px);
+  opacity:0;animation:heroSparkle 1.7s ease-out .35s both}
+@keyframes heroSparkle{
+  0%{opacity:0;transform:scale(.7) rotate(-10deg)}
+  35%{opacity:1;transform:scale(1.05) rotate(0)}
+  55%{opacity:.35}
+  75%{opacity:.95;transform:scale(1.02)}
+  100%{opacity:0;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){
+  .hero-art-image,.hero-art-image-wrap:before,.hero-art-image-wrap:after{animation:none!important}
+  .hero-art-image-wrap:before,.hero-art-image-wrap:after{opacity:0}}
+
+/* ===== V9: mockups dentro dos cards de canais ===== */
+.channel{display:flex;flex-direction:column;align-items:center;min-height:0;padding:14px 9px 14px;cursor:pointer}
+.channel .mock{height:112px;margin-bottom:10px;pointer-events:none}
+.channel .mock-phone{transform:scale(.88)}
+.channel .mock-pdf{transform:scale(.95)}
+.mock-yt{width:96%;height:78px;border:5px solid #171323;border-bottom-width:9px;border-radius:7px;background:linear-gradient(135deg,#190d2d,#8232ec);box-shadow:0 8px 12px #31105b44;display:grid;place-items:center}
+.mock-yt span{width:34px;height:34px;border-radius:50%;background:#fff;color:#7625ef;display:grid;place-items:center;font-size:13px;padding-left:2px}
+.channel small{margin-bottom:6px}
+.ch-link{margin-top:auto;font-size:12px;font-weight:800;color:#6823dc}
+.ch-link:hover{text-decoration:underline}
+.channel:focus-visible{outline:2px solid #7a9dff;outline-offset:2px}
+
+/* ===== V10: calculadora ===== */
+.calc{background:transparent;padding:0 0 28px}
+.calc>.container{background:#fff;border:1px solid #d6e6fb;border-radius:26px;box-shadow:0 18px 44px rgba(83,35,164,.22);padding:34px 30px}
+.calc-head{text-align:center;max-width:720px;margin:0 auto 24px}
+.calc-head h2{font-size:clamp(26px,3.2vw,38px);line-height:1.05;letter-spacing:-1.4px;margin:14px 0 8px}
+.calc-head p{margin:0;font-size:15px;line-height:1.4;color:#3b3150}
+.calc-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}
+.calc-step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px}
+.calc-num{width:28px;height:28px;border-radius:50%;background:#7625ef;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.calc-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:15px;border:1.5px solid #c9ddf7;background:linear-gradient(145deg,#eef6ff,#e0eeff);cursor:pointer;transition:.18s;position:relative;color:var(--ink)}
+.chip b{font-size:14px}.chip span{font-size:12px;color:#5a4f70}
+.chip:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(70,110,220,.18)}
+.chip.on{border-color:#7625ef;background:linear-gradient(145deg,#f3eaff,#e6d6ff);box-shadow:0 8px 20px rgba(113,56,232,.22)}
+.chip:after{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;border:2px solid #b9c9e6;background:#fff;transition:.18s}
+.chip.on:after{background:#7625ef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;border-color:#7625ef}
+.calc-qty{background:linear-gradient(145deg,#eef6ff,#e0eeff);border:1px solid #c9ddf7;border-radius:18px;padding:18px 20px}
+.calc-qty-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.calc-qty-top output{font-size:46px;font-weight:800;letter-spacing:-2px;line-height:1;color:#7625ef}
+.calc-qty-top span{font-size:14px;font-weight:700;color:#3b3150}
+#qty{width:100%;accent-color:#7625ef;height:28px;cursor:pointer}
+.calc-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.calc-quick button{border:1px solid #c9ddf7;background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+.calc-quick button:hover,.calc-quick button.on{background:#7625ef;color:#fff;border-color:#7625ef}
+.calc-sum{background:linear-gradient(150deg,#1b1030,#3a1780 60%,#6b2fd8);color:#fff;border-radius:22px;padding:22px 22px 20px;box-shadow:0 16px 34px rgba(60,20,130,.35);position:sticky;top:16px}
+.calc-sum-title{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#d9c6ff;margin-bottom:12px}
+.sum-lines{display:grid;gap:8px;font-size:13px;min-height:40px}
+.sum-line{display:flex;justify-content:space-between;gap:10px;color:#efe6ff}
+.sum-line.disc{color:#9bffcf;font-weight:800}
+.sum-empty{color:#cdbbf0}
+.sum-total{border-top:1px solid rgba(255,255,255,.25);margin-top:14px;padding-top:14px}
+.sum-total small{display:block;font-size:12px;color:#d9c6ff}
+.sum-total strong{display:block;font-size:40px;line-height:1.1;letter-spacing:-1.5px;font-weight:800}
+.sum-total em{display:block;font-style:normal;font-size:12px;color:#d9c6ff;margin-top:2px;min-height:15px}
+.calc-sum .btn{width:100%;margin-top:14px;background:#fff;color:#4b1fb0;box-shadow:none}
+.sum-note{margin:10px 0 0;font-size:11px;color:#cdbbf0;text-align:center}
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-sum{position:static}.calc-chips{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.calc>.container{padding:26px 16px}.calc-chips{grid-template-columns:1fr 1fr;gap:8px}.chip{padding:11px 12px}.sum-total strong{font-size:34px}}
+
+/* ===== V11: "Como funciona" igual à referência ===== */
+.workflow-intro h2{font-size:clamp(30px,3.4vw,42px);line-height:1.02;letter-spacing:-1.8px;font-weight:800;margin:14px 0 12px}
+.workflow-intro p{font-size:15px;line-height:1.4;color:#1d1433;margin:0 0 18px}
+.steps{gap:14px}
+.step{background:linear-gradient(180deg,#ffffff,#f7f2ff);border:1px solid #ddd0fb;border-radius:16px;
+  box-shadow:0 8px 20px rgba(91,39,158,.10),inset 0 0 0 4px rgba(255,255,255,.7);padding:34px 14px 20px;min-height:176px}
+.step-num{width:34px;height:34px;top:-17px;font-size:16px;font-weight:800;background:linear-gradient(145deg,#6a2ff0,#8a1ff5);box-shadow:0 0 0 4px #fff,0 6px 14px rgba(113,56,232,.35)}
+.step-icon{width:40px;height:40px;margin:0 auto 10px;color:#7625ef}
+.step-icon svg{width:100%;height:100%;display:block}
+.step b{font-size:15px;font-weight:800;margin-bottom:8px;letter-spacing:-.2px}
+.step p{font-size:13px;line-height:1.4;color:#2a2040}
+
+/* ===== V12: ícones nos celulares dos canais ===== */
+.mock-phone{flex-direction:column;gap:12px;padding:6px}
+.ig-tile{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(45deg,#fdc468 0%,#f2488b 45%,#9b3df0 100%);box-shadow:0 0 14px rgba(240,80,160,.5)}
+.ig-tile svg{width:22px;height:22px}
+.ig-tile.sm{width:18px;height:18px;border-radius:6px;box-shadow:none}
+.ig-tile.sm svg{width:12px;height:12px}
+.star-circle{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.15);box-shadow:0 0 16px rgba(190,130,255,.7)}
+.star-circle svg{width:20px;height:20px}
+
+/* ===== V13: título da calculadora em 2 linhas ===== */
+.calc-head h2 .gradient{display:block}
+
+/* ===== V14: ícone do Instagram só branco, sem fundo ===== */
+.ig-tile,.ig-tile.sm{background:none;box-shadow:none;border-radius:0}
+.ig-tile{width:40px;height:40px}.ig-tile svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,255,255,.5))}
+.ig-tile.sm{width:18px;height:18px}.ig-tile.sm svg{width:100%;height:100%;filter:none}
+
+/* ===== V15: o que vem em cada postagem ===== */
+.deliveries{background:transparent;padding:0 0 28px}
+.deliveries>.container{background:#fff;border:1px solid #d6e6fb;border-radius:26px;box-shadow:0 18px 44px rgba(83,35,164,.22);padding:34px 30px}
+.deliv-head{text-align:center;max-width:720px;margin:0 auto 24px}
+.deliv-head h2{font-size:clamp(26px,3.2vw,38px);line-height:1.05;letter-spacing:-1.4px;margin:14px 0 8px}
+.deliv-head p{margin:0;font-size:15px;line-height:1.4;color:#3b3150}
+.deliv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.deliv{background:linear-gradient(145deg,#eef6ff,#e0eeff);border:1px solid #c9ddf7;border-radius:18px;padding:18px 18px 16px;box-shadow:0 5px 13px rgba(40,100,190,.10)}
+.deliv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.deliv h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
+.tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.tag{background:#7625ef;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.deliv ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:13.5px;line-height:1.4;color:#2a2040}
+.deliv li{position:relative;padding-left:22px}
+.deliv li:before{content:"✓";position:absolute;left:0;top:1px;width:15px;height:15px;border-radius:50%;background:#7625ef;color:#fff;font-size:10px;display:grid;place-items:center;font-weight:900}
+.deliv li b{color:#7625ef}
+.deliv-note{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px 20px;border-radius:18px;background:linear-gradient(110deg,#1b1030,#3a1780 70%,#6b2fd8);color:#fff}
+.deliv-note-ico{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px}
+.deliv-note p{margin:0;font-size:14px;line-height:1.4;color:#efe6ff}
+.deliv-note strong{color:#fff;font-size:15px}
+@media(max-width:900px){.deliv-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.deliveries>.container{padding:26px 16px}.deliv-grid{grid-template-columns:1fr}}
+
+/* V16 — exemplos dos canais (2 blocos, cards só visuais) */
+.channel{cursor:default}
+.channel:hover{transform:none;border-color:#c9ddf7;background:linear-gradient(145deg,#eef6ff,#e0eeff);box-shadow:0 5px 13px rgba(40,100,190,.10)}
+.example-block{margin-top:26px}
+.example-block+.example-block{margin-top:34px;padding-top:26px;border-top:1px dashed #d6c3f5}
+.example-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7826f0;background:#f1e7ff;border-radius:99px;padding:4px 11px}
+.example-title{font-size:22px;font-weight:800;margin:8px 0 2px}
+.example-sub{font-size:14px;margin:0 0 14px;opacity:.8}
+@media(max-width:700px){.example-title{font-size:19px}}
+
+/* ===== CABEÇALHO (igual às páginas de site e plataforma) ===== */
+.site-header{position:relative;z-index:20;width:100%;background:#7943e2;color:#fff;box-shadow:0 2px 14px #0002;border-bottom:0}
+.site-header .nav{height:80px;display:flex;align-items:center;justify-content:flex-start;gap:36px}
+.site-header .logo{font-size:28px;font-weight:800;letter-spacing:-1.5px;font-style:normal;color:#fff}
+.site-header .logo img{display:block;height:40px;width:auto;filter:brightness(0) invert(1)}
+.site-header .menu{display:flex;gap:28px;margin-left:auto;font-size:14px;font-weight:600;color:#fff;align-items:center}
+.site-header .menu a:hover,.site-header .menu a.active{color:#e7dcff}
+.site-header .menu a.active:after{display:none}
+.site-header .nav-wa{background:#071421;color:#fff;font-weight:800;font-size:13px;padding:11px 18px;border-radius:22px;white-space:nowrap}
+.site-header .menu-toggle{display:none;background:none;border:1px solid #ffffff70;color:#fff;border-radius:10px;padding:8px}
+@media(max-width:900px){.site-header .nav{gap:12px;height:68px}.site-header .logo img{height:34px}.site-header .nav-wa{margin-left:auto}.site-header .menu-toggle{display:block}
+ .site-header .menu{display:none;position:absolute;top:100%;left:0;right:0;margin:0;background:#7943e2;padding:20px 24px;flex-direction:column;align-items:flex-start;gap:20px;border-top:1px solid #ffffff30;box-shadow:0 10px 20px #0003}
+ .site-header .menu.open{display:flex}}
+/* ===== MENU: Soluções com seta ===== */
+.site-header .dd{position:relative}
+.site-header .dd-btn{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.site-header .dd-btn:hover,.site-header .dd.open .dd-btn,.site-header .dd-btn.active{color:#e7dcff}
+.site-header .dd-btn:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}
+.site-header .dd-ar{width:12px;height:12px;transition:transform .2s}
+.site-header .dd.open .dd-ar{transform:rotate(180deg)}
+.site-header .dd-menu{position:absolute;top:100%;left:50%;min-width:210px;margin-top:16px;padding:8px;background:#fff;border-radius:14px;box-shadow:0 18px 40px rgba(30,8,90,.3);opacity:0;visibility:hidden;transform:translateX(-50%) translateY(6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:40}
+.site-header .dd-menu:before{content:"";position:absolute;left:0;right:0;top:-18px;height:18px}
+.site-header .dd.open .dd-menu{opacity:1;visibility:visible;transform:translateX(-50%)}
+.site-header .menu .dd-menu a{display:block;padding:11px 14px;border-radius:10px;color:#2a1d5c;font-size:14px;font-weight:600;white-space:nowrap}
+.site-header .menu .dd-menu a:hover,.site-header .menu .dd-menu a[aria-current]{background:#f3ecff;color:#5b21b6}
+@media(hover:hover) and (min-width:901px){.site-header .dd:hover .dd-menu{opacity:1;visibility:visible;transform:translateX(-50%)}.site-header .dd:hover .dd-ar{transform:rotate(180deg)}}
+@media(max-width:900px){.site-header .dd{width:100%}.site-header .dd-menu{position:static;display:none;min-width:0;margin:12px 0 0;padding:4px 0 0 14px;background:transparent;box-shadow:none;border-left:2px solid #ffffff40;border-radius:0;opacity:1;visibility:visible;transform:none}
+.site-header .dd-menu:before{display:none}.site-header .dd.open .dd-menu{display:block;transform:none}
+.site-header .menu .dd-menu a{color:#fff;padding:9px 0;border-radius:0}.site-header .menu .dd-menu a:hover,.site-header .menu .dd-menu a[aria-current]{background:none;color:#e7dcff}}
+
+/* ===== PALCO ESPACIAL ===== */
+#stage{position:fixed;z-index:1000;inset:0;overflow:hidden;cursor:grab;
+  background:radial-gradient(ellipse at 50% 42%,#0a0e1a 0%,#03040a 55%,#000 100%);
+  }
+html.skip-intro #stage{display:none!important}
+
+/* V17 — cabeçalho igual ao da homepage; imagens 1000x450 nos cards; hero sem cabeçalho flutuante */
+.site-header{font-family:"DM Sans",Arial,sans-serif}
+.site-header .container{width:min(1180px,calc(100% - 64px));margin:auto}
+@media(max-width:900px){.site-header .container{width:min(100% - 42px,1180px)}}
+@media(max-width:620px){.site-header .container{width:calc(100% - 38px)}}
+.channel .mock.mock-img{display:block;width:100%;height:auto;aspect-ratio:1000/450;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.mock-img img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:901px){.hero{padding-top:28px}}
+@media(max-width:900px){.hero{padding-top:28px}}
+@media(max-width:620px){.hero{padding-top:24px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="container nav">
+  <a class="logo" href="/" aria-label="Leanttro"><img src="https://res.cloudinary.com/dhu1cqvrb/image/upload/f_auto,q_auto,h_80/v1779207400/leanttro_bohuce.png" alt="Leanttro" height="40"></a>
+  <nav class="menu nav-links" id="navLinks" aria-label="Principal">
+<a href="/sites">Sites</a><a href="/plataformas">Plataformas</a>
+<div class="dd" id="ddSol"><button type="button" class="dd-btn active" aria-haspopup="true" aria-expanded="false" aria-controls="ddMenu">Soluções <svg class="dd-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<div class="dd-menu" id="ddMenu"><a href="/postagem-otimizada" aria-current="page">Postagem Otimizada</a><a href="/redes-sociais">Redes Sociais</a><a href="/solucoes-graficas">Soluções Gráficas</a></div></div>
+<a href="/loja">Loja</a><a href="/conteudo">Conteúdo</a>
+</nav>
+  <a class="nav-wa" href="https://wa.me/5511913324827?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Leanttro." target="_blank" rel="noopener">WhatsApp</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+ <div class="container hero-grid">
+  <div>
+   <span class="eyebrow">Postagem otimizada</span>
+   <h1>Uma pauta.<br><span class="gradient">Várias formas</span><br>de aparecer.</h1>
+   <p class="hero-copy">Transforme um único tema em conteúdos adaptados para os canais digitais da sua empresa.</p>
+   <p class="hero-strong">Você escolhe onde quer estar.<br>A Leanttro prepara o conteúdo para cada canal.</p>
+   <div class="hero-actions"><a class="btn" href="#canais">Quero conhecer a Postagem Otimizada <span class="arrow">→</span></a></div>
+  </div>
+  <div class="hero-art hero-art-image-wrap" aria-label="Notebook e celulares apresentando os canais da Postagem Otimizada">
+   {% if cfg.hero_img %}<img class="hero-art-image" src="{{ rs_img(cfg.hero_img,960) }}"{% if rs_srcset(cfg.hero_img,[640,960,1280]) %} srcset="{{ rs_srcset(cfg.hero_img,[640,960,1280]) }}" sizes="(max-width:900px) 100vw, 60vw"{% endif %} alt="Composição da Postagem Otimizada: notebook, smartphones e cartões de Blog, Reels e Google Meu Negócio">{% endif %}
+  </div>
+ </div>
+</section>
+
+<section class="channels" id="canais">
+ <div class="container">
+  <div class="channel-panel">
+   <span class="section-pill">Os canais</span>
+   <h2 class="section-title">Você escolhe <span class="gradient">onde quer aparecer.</span></h2>
+   <p class="section-sub">Nenhum canal é obrigatório. Monte a combinação que faz sentido para o seu negócio.</p>
+   {% for ex in exemplos %}{% set n = ex.n %}
+   <div class="example-block">
+    <span class="example-tag">Exemplo {{ n }}</span>
+    <h3 class="example-title">{{ ex.titulo }}</h3>
+    <p class="example-sub">Uma pauta de Postagem Otimizada, adaptada para cada canal.</p>
+    <div class="channel-grid">
+    {% set img = cfg['ex'~n~'_blog_img'] %}{% set url = cfg['ex'~n~'_blog_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="Blog / SEO — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-browser"><i style="width:82%"></i><i style="width:95%"></i><i style="width:62%"></i><i style="width:78%"></i></div></div>{% endif %}<b>Blog / SEO</b><small>Artigos para<br>o Google.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Abrir artigo ↗</a>{% endif %}</div>
+    {% set img = cfg['ex'~n~'_reels_img'] %}{% set url = cfg['ex'~n~'_reels_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="Instagram Reels — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-phone"><span class="ig-tile"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></span></div></div>{% endif %}<b>Instagram Reels</b><small>Vídeos verticais<br>narrados.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Ver publicação ↗</a>{% endif %}</div>
+    {% set img = cfg['ex'~n~'_youtube_img'] %}{% set url = cfg['ex'~n~'_youtube_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="YouTube — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-yt"><span>▶</span></div></div>{% endif %}<b>YouTube</b><small>Conteúdo audiovisual<br>horizontal.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Ver vídeo ↗</a>{% endif %}</div>
+    {% set img = cfg['ex'~n~'_google_img'] %}{% set url = cfg['ex'~n~'_google_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="Google Meu Negócio — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-google"><b>Google</b><i style="display:block;height:35px;background:#e7e0f7;margin:8px 0"></i><i style="display:block;height:6px;background:#e8e2f0;margin:6px 0"></i><i style="display:block;height:6px;background:#e8e2f0;margin:6px 0"></i></div></div>{% endif %}<b>Google Meu Negócio</b><small>Publicações para<br>sua empresa.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Ver publicação ↗</a>{% endif %}</div>
+    {% set img = cfg['ex'~n~'_stories_img'] %}{% set url = cfg['ex'~n~'_stories_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="Stories / Destaques — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-phone"><span class="ig-tile sm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></span><span class="star-circle"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></span></div></div>{% endif %}<b>Stories / Destaques</b><small>Divulgação visual.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Ver Instagram ↗</a>{% endif %}</div>
+    {% set img = cfg['ex'~n~'_pagina_img'] %}{% set url = cfg['ex'~n~'_pagina_url'] %}
+    <div class="channel">{% if img %}<div class="mock mock-img"><img src="{{ rs_img(img,640) }}"{% if rs_srcset(img,[320,480,640,960]) %} srcset="{{ rs_srcset(img,[320,480,640,960]) }}" sizes="(max-width:620px) 45vw, 190px"{% endif %} width="1000" height="450" loading="lazy" alt="Página de apoio — {{ ex.titulo }}"></div>{% else %}<div class="mock"><div class="mock-pdf">▤</div></div>{% endif %}<b>Página de apoio</b><small>Materiais para<br>download.</small>{% if url %}<a class="ch-link" href="{{ url }}" target="_blank" rel="noopener">Conhecer ↗</a>{% endif %}</div>
+    </div>
+   </div>
+   {% endfor %}
+   <p class="choice-note" id="choiceNote">Escolha apenas os canais que fazem sentido para sua empresa. <strong>Nenhum é obrigatório.</strong></p>
+  </div>
+ </div>
+</section>
+
+<section class="workflow" id="como-funciona">
+ <div class="container workflow-grid">
+  <div class="workflow-intro">
+   <span class="eyebrow">Como funciona</span>
+   <h2>Simples para você. Estratégico para o seu negócio.</h2>
+   <p>Um processo claro, do tema à entrega, com qualidade e foco em resultado.</p>
+   <a class="btn" href="#contato">Fale com a gente <span class="arrow">→</span></a>
+  </div>
+  <div class="steps">
+   <article class="step"><span class="step-num">1</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div><b>Escolha do tema</b><p>Você define o assunto ou recebe sugestões de pautas.</p></article>
+   <article class="step"><span class="step-num">2</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 11 1 1 2-2"/><path d="M14 11h3"/><path d="m9 16 1 1 2-2"/><path d="M14 16h3"/></svg></div><b>Seleção dos canais</b><p>Escolha onde deseja publicar.</p></article>
+   <article class="step"><span class="step-num">3</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></div><b>Adaptação do conteúdo</b><p>Cada formato recebe estrutura e linguagem próprias.</p></article>
+   <article class="step"><span class="step-num">4</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div><b>Entrega dos materiais</b><p>Conteúdos prontos para usar.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="deliveries" id="entregas">
+ <div class="container">
+  <div class="deliv-head">
+   <span class="eyebrow">O que você recebe</span>
+   <h2>Cada postagem, <span class="gradient">explicada por canal.</span></h2>
+   <p>Uma postagem é um tema (pauta) adaptado para cada canal que você escolher. Veja o que vem em cada um. <strong>A Leanttro publica tudo para você.</strong></p>
+  </div>
+  <div class="deliv-grid">
+   <article class="deliv"><div class="deliv-top"><h3>Blog / SEO</h3><div class="tags"><span class="tag">Imagem 1:1 ou 4:5</span></div></div><ul><li>Artigo escrito para <b>aparecer no Google</b> (técnicas de SEO)</li><li>1 imagem para acompanhar o artigo (quadrada ou 4:5)</li></ul></article>
+   <article class="deliv"><div class="deliv-top"><h3>Instagram Reels</h3><div class="tags"><span class="tag">Vertical 9:16</span><span class="tag">Até 1 min</span></div></div><ul><li>Vídeo vertical com <b>narração por IA</b> em voz masculina ou feminina e textos na tela</li><li>Fundo fixo com slides de texto, <b>ou</b> vídeo de fundo da página de apoio</li><li>Publicado no feed do Instagram</li></ul></article>
+   <article class="deliv"><div class="deliv-top"><h3>YouTube</h3><div class="tags"><span class="tag">Horizontal 16:9</span></div></div><ul><li>O mesmo vídeo do Reels, adaptado para o formato horizontal (tela larga)</li><li>Publicado no seu canal do YouTube</li></ul></article>
+   <article class="deliv"><div class="deliv-top"><h3>Google Meu Negócio</h3><div class="tags"><span class="tag">Quadrada 1:1</span></div></div><ul><li>Texto resumido da pauta, publicado no perfil da sua empresa no Google</li><li>Foto de capa quadrada</li></ul></article>
+   <article class="deliv"><div class="deliv-top"><h3>Stories / Destaques</h3><div class="tags"><span class="tag">Vertical 9:16</span></div></div><ul><li>Capa do destaque</li><li>O vídeo vertical do Reels, no feed e nos destaques (mesmo texto e narração, com a opção de trocar só o fundo)</li><li>Print do artigo com o link</li><li>Vídeo da página de apoio com o link</li></ul></article>
+   <article class="deliv"><div class="deliv-top"><h3>Página de apoio</h3><div class="tags"><span class="tag">Online</span><span class="tag">PDF</span></div></div><ul><li>Uma página na internet com os slides e o material de apoio do conteúdo</li><li>Quem acessa pode baixar o PDF</li></ul></article>
+  </div>
+  <div class="deliv-note"><span class="deliv-note-ico">✎</span><p><strong>2 alterações por conteúdo, em cada canal.</strong> Você pede até 2 ajustes em cada conteúdo de cada canal escolhido. A Leanttro faz a publicação e o prazo de entrega é combinado com você.</p></div>
+ </div>
+</section>
+
+<section class="calc" id="calculadora">
+ <div class="container">
+  <div class="calc-head">
+   <span class="eyebrow">Monte seu plano</span>
+   <h2>Escolha os canais e a quantidade. <span class="gradient">Veja o valor na hora.</span></h2>
+   <p>Cada postagem é uma pauta adaptada para os canais que você escolher. Os valores abaixo são uma simulação.</p>
+  </div>
+  <div class="calc-grid">
+   <div class="calc-left">
+    <div class="calc-step"><span class="calc-num">1</span><b>Onde você quer aparecer?</b></div>
+    <div class="calc-chips" id="calcChips"></div>
+    <div class="calc-step"><span class="calc-num">2</span><b>Quantas postagens por mês?</b></div>
+    <div class="calc-qty">
+     <div class="calc-qty-top"><output id="qtyOut">4</output><span>postagens / mês</span></div>
+     <input type="range" id="qty" min="1" max="20" value="4" step="1" aria-label="Postagens por mês">
+     <div class="calc-quick" id="calcQuick"></div>
+    </div>
+   </div>
+   <aside class="calc-sum" aria-live="polite">
+    <div class="calc-sum-title">Seu plano</div>
+    <div id="sumLines" class="sum-lines"></div>
+    <div class="sum-total"><small>Total por mês</small><strong id="sumTotal">R$ 0</strong><em id="sumPer"></em></div>
+    <a class="btn" href="#contato">Quero esse plano <span class="arrow">→</span></a>
+    <p class="sum-note">Inclui publicação e 2 alterações por conteúdo, em cada canal. Prazo a combinar. Valores ilustrativos.</p>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="benefits" id="beneficios">
+ <div class="container benefits-grid">
+  <div class="benefit-visual" aria-hidden="true"><div class="laptop-small"></div><div class="chart-arrow">↗</div></div>
+  <div class="benefit-copy">
+   <span class="eyebrow">Diferenciais</span>
+   <h2>Não é copiar e colar.<br>É <span class="gradient">adaptar para cada canal.</span></h2>
+   <p>Cada plataforma tem suas particularidades. A Postagem Otimizada entrega o conteúdo certo, no formato certo, para o público certo.</p>
+  </div>
+  <ul class="benefit-list"><li>Mais presença digital</li><li>Comunicação estratégica</li><li>Economia de tempo</li><li>Conteúdo adaptado</li></ul>
+ </div>
+</section>
+
+<section class="cta" id="contato">
+ <div class="container cta-grid">
+  <div class="cta-logo"><img src="data:image/png;base64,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" alt="Leanttro"><p>Transforme sua presença digital com soluções sob medida.</p></div>
+  <div class="cta-main"><h2>Sua próxima pauta pode render muito mais.</h2><p>Fale com a Leanttro e descubra a melhor combinação de canais para o seu negócio.</p></div>
+  <a class="btn" href="https://www.leanttro.com/" target="_blank" rel="noopener">Quero conhecer <span class="arrow">→</span></a>
+ </div>
+</section>
+</main>
+
+<footer class="footer">
+ <div class="container footer-row">
+  <div class="footer-brand">LEAN<span>TTRO.</span></div>
+  <a class="footer-item" href="https://www.leanttro.com/" target="_blank" rel="noopener">◎ www.leanttro.com</a>
+  <a class="footer-item" href="https://www.instagram.com/leanttro/" target="_blank" rel="noopener">◎ @leanttro</a>
+  <a class="footer-item" href="#contato">◉ Fale conosco</a>
+  <span class="footer-tag">Tecnologia · Criatividade · Presença Digital</span>
+ </div>
+</footer>
+
+<script>
+const menuToggle=document.getElementById('menuToggle');
+const navLinks=document.getElementById('navLinks');
+menuToggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
+navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{navLinks.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
+(function(){var dd=document.getElementById('ddSol');if(!dd)return;var b=dd.querySelector('.dd-btn');
+function set(o){dd.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o))}
+b.addEventListener('click',function(e){e.stopPropagation();set(!dd.classList.contains('open'))});
+document.addEventListener('click',function(e){if(!dd.contains(e.target))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});})();
+const chipsEl=document.getElementById('calcChips'),qty=document.getElementById('qty'),qtyOut=document.getElementById('qtyOut'),
+  sumLines=document.getElementById('sumLines'),sumTotal=document.getElementById('sumTotal'),sumPer=document.getElementById('sumPer'),quick=document.getElementById('calcQuick');
+const escolhidos=new Set(['blog','reels','google']); /* seleção inicial */
+const selecionados=()=>Object.keys(PRECOS).filter(k=>escolhidos.has(k));
+chipsEl.innerHTML=Object.keys(PRECOS).map(k=>`<button type="button" class="chip" data-key="${k}" aria-pressed="false"><b>${PRECOS[k].nome}</b><span>${brl(PRECOS[k].valor)} / postagem</span></button>`).join('');
+quick.innerHTML=[4,8,12,20].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
+let shown=0,raf;
+function tween(to){cancelAnimationFrame(raf);const from=shown,t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/280);shown=from+(to-from)*(1-Math.pow(1-p,3));sumTotal.textContent=brl(Math.round(shown));if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function renderCalc(){
+  const sel=selecionados(),n=+qty.value;qtyOut.textContent=n;
+  chipsEl.querySelectorAll('.chip').forEach(c=>{const on=sel.includes(c.dataset.key);c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});
+  quick.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+  if(!sel.length){sumLines.innerHTML='<div class="sum-empty">Escolha ao menos um canal para ver o valor.</div>';tween(0);sumPer.textContent='';return}
+  let sub=0,html='';
+  sel.forEach(k=>{const v=PRECOS[k].valor*n;sub+=v;html+=`<div class="sum-line"><span>${PRECOS[k].nome} · ${n}×</span><span>${brl(v)}</span></div>`});
+  const d=DESCONTOS.find(x=>n>=x.min),pct=d?d.pct:0,desc=Math.round(sub*pct/100),total=sub-desc;
+  if(pct)html+=`<div class="sum-line disc"><span>Desconto de volume (${pct}%)</span><span>− ${brl(desc)}</span></div>`;
+  sumLines.innerHTML=html;tween(total);
+  sumPer.textContent=`${brl(Math.round(total/n))} por postagem · ${sel.length} canal${sel.length>1?'is':''}`;
+}
+chipsEl.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const k=c.dataset.key;escolhidos.has(k)?escolhidos.delete(k):escolhidos.add(k);renderCalc()}});
+quick.addEventListener('click',e=>{const b=e.target.closest('button');if(b){qty.value=b.dataset.n;renderCalc()}});
+qty.addEventListener('input',renderCalc);
+renderCalc();
+</script>
+</body>
+</html>
