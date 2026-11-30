@@ -765,7 +765,7 @@ renderCalc();
   var btn=document.getElementById('pdfDl'),ov=document.getElementById('pdfOv'),pg=document.getElementById('pgwrap');
   btn.addEventListener('click',async function(){
     if(btn.disabled)return;
-    var W=1200,links=[],cuts=[],box=null,hy=0,fy=0;
+    var W=1200,links=[],cuts=[],box=null,hy=0,fy=0,heroDraw=[],heroEls=[];
     btn.disabled=true;ov.style.display='grid';window.scrollTo(0,0);
     try{
       if(document.fonts){await document.fonts.ready;await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "Plus Jakarta Sans"')}));await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "DM Sans"')}))}
@@ -778,12 +778,12 @@ renderCalc();
           var root=doc.getElementById('pgwrap');
           /* congela animações e efeitos que o html2canvas não desenha direito */
           var st=doc.createElement('style');
-          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}.channel-grid,.deliv-grid{grid-template-columns:repeat(3,1fr)!important}.site-header .nav-wa{display:inline-flex!important;margin-left:auto!important}.hero{overflow:visible!important}.hero-art,.hero-art-image-wrap{overflow:visible!important}.hero .hero-art-image{width:100%!important;max-width:100%!important;margin:0!important;top:0!important;height:auto!important;object-fit:contain!important}.hero-art-image-wrap{overflow:visible!important}';
+          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}.channel-grid,.deliv-grid{grid-template-columns:repeat(3,1fr)!important}.site-header .nav-wa{display:inline-flex!important;margin-left:auto!important}.hero .hero-art-image{width:84%!important;max-width:84%!important;margin:0 auto!important;top:0!important}.hero-art-image-wrap{overflow:visible!important}';
           doc.head.appendChild(st);
           /* some o que não faz sentido no PDF */
           [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .menu-toggle'),function(el){el.style.display='none'});
           [].forEach.call(root.querySelectorAll('.mock-img img'),function(im){bake(doc,im,pre[im.dataset.pi])});
-          [].forEach.call(root.querySelectorAll('.hero-art-image'),function(im){var src=pre[im.dataset.pi];if(!src||!src.naturalWidth)return;var r=im.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(w*src.naturalHeight/src.naturalWidth);if(!w)return;var c2=document.createElement('canvas');c2.width=w*2;c2.height=h*2;c2.getContext('2d').drawImage(src,0,0,c2.width,c2.height);try{im.src=c2.toDataURL('image/png')}catch(e){return}im.removeAttribute('srcset');im.style.width=w+'px';im.style.height=h+'px';im.style.maxWidth='none';im.style.objectFit='fill'});
+          [].forEach.call(root.querySelectorAll('.hero-art-image'),function(im){var src=pre[im.dataset.pi];if(!src||!src.naturalWidth)return;var r=im.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(w*src.naturalHeight/src.naturalWidth);if(!w)return;heroEls.push({im:im,s:src});im.style.visibility='hidden';var c2=document.createElement('canvas');c2.width=w*2;c2.height=h*2;c2.getContext('2d').drawImage(src,0,0,c2.width,c2.height);try{im.src=c2.toDataURL('image/png')}catch(e){return}im.removeAttribute('srcset');im.style.width=w+'px';im.style.height=h+'px';im.style.maxWidth='none';im.style.objectFit='fill'});
           [].forEach.call(root.querySelectorAll('.site-header .logo img,.cta-logo img'),function(im){bakeWhite(doc,im,pre[im.dataset.pi])});
           /* calculadora vira uma tabela de valores (só no PDF; o site não muda) */
           var cg=root.querySelector('.calc-grid');
@@ -816,6 +816,7 @@ renderCalc();
           })();
           var secs=[].slice.call(root.querySelectorAll('main > section'));
           box=root.getBoundingClientRect();
+          heroEls.forEach(function(e){var q=e.im.getBoundingClientRect();heroDraw.push({s:e.s,x:q.left-box.left,y:q.top-box.top,w:q.width,h:q.height})});
           var T=function(el){return el.getBoundingClientRect().top-box.top};
           var ch=root.querySelectorAll('.channel'),dv=root.querySelectorAll('.deliv-grid > *'),pts=[];
           var pn=root.querySelector('.channel-panel'),PAD=22;
@@ -839,6 +840,7 @@ renderCalc();
             links.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height,url:url,page:page});
           });
         }});
+      heroDraw.forEach(function(d){var kk=c.width/box.width,cx=c.getContext('2d');cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(d.s,Math.round(d.x*kk),Math.round(d.y*kk),Math.round(d.w*kk),Math.round(d.h*kk));cx.restore()});
       var k=c.width/box.width,w=297,mm=w/box.width;
       var ys=[0].concat(cuts,[Math.round(box.height)]),pdf=null,pages=[];
       var H2=Math.round(box.width*9/16);for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
