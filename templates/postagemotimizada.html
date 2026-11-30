@@ -494,15 +494,25 @@ html.skip-intro #stage{display:none!important}
 @media(max-width:900px){.site-header .container{width:min(100% - 42px,1180px)}}
 @media(max-width:620px){.site-header .container{width:calc(100% - 38px)}}
 .channel .mock.mock-img{display:block;width:100%;height:auto;aspect-ratio:1000/600;border-radius:10px;overflow:hidden;margin-bottom:10px}
-.mock-img img{display:block;width:100%;height:100%;object-fit:cover}
+.mock-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.example-sub{text-align:center}
 .channel-grid{grid-template-columns:repeat(3,1fr)}
 @media(max-width:620px){.channel-grid{grid-template-columns:1fr}}
 @media(min-width:901px){.hero{padding-top:28px}}
 @media(max-width:900px){.hero{padding-top:28px}}
 @media(max-width:620px){.hero{padding-top:24px}}
+.pdf-fab{position:fixed;right:22px;bottom:22px;z-index:90;display:inline-flex;align-items:center;gap:9px;border:0;border-radius:99px;padding:14px 22px;background:linear-gradient(100deg,#7200f5,#8e18ff);color:#fff;font:800 14px "Plus Jakarta Sans",Arial,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(114,0,245,.42);transition:.2s}
+.pdf-fab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(114,0,245,.55)}
+.pdf-fab:disabled{opacity:.7;cursor:wait;transform:none}
+.pdf-fab svg{width:18px;height:18px}
+.pdf-ov{position:fixed;inset:0;background:#10051fee;color:#fff;z-index:2000;display:none;place-items:center;text-align:center;font:700 16px "Plus Jakarta Sans",Arial,sans-serif}
+@media(max-width:620px){.pdf-fab{right:14px;bottom:14px;padding:12px 16px;font-size:13px}}
 </style>
 </head>
 <body>
+<div class="pdf-ov" id="pdfOv">Gerando seu PDF…<br><small style="font-weight:500;opacity:.8">Aguarde alguns segundos</small></div>
+<button class="pdf-fab" id="pdfDl" type="button" aria-label="Baixar esta página em PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Baixar PDF</button>
+<div id="pgwrap">
 <header class="site-header">
  <div class="container nav">
   <a class="logo" href="/" aria-label="Leanttro"><img src="https://res.cloudinary.com/dhu1cqvrb/image/upload/f_auto,q_auto,h_80/v1779207400/leanttro_bohuce.png" alt="Leanttro" height="40"></a>
@@ -543,7 +553,6 @@ html.skip-intro #stage{display:none!important}
    <p class="section-sub">Nenhum canal é obrigatório. Monte a combinação que faz sentido para o seu negócio.</p>
    {% for ex in exemplos[:1] %}{% set n = ex.n %}
    <div class="example-block">
-    <span class="example-tag">Exemplo {{ n }}</span>
     <p class="example-sub">Uma pauta de Postagem Otimizada, adaptada para cada canal.</p>
     <div class="channel-grid">
     {% set img = cfg['ex'~n~'_blog_img'] %}{% set url = cfg['ex'~n~'_blog_url'] %}
@@ -660,7 +669,10 @@ html.skip-intro #stage{display:none!important}
   <span class="footer-tag">Tecnologia · Criatividade · Presença Digital</span>
  </div>
 </footer>
+</div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const menuToggle=document.getElementById('menuToggle');
 const navLinks=document.getElementById('navLinks');
@@ -708,6 +720,106 @@ chipsEl.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){con
 quick.addEventListener('click',e=>{const b=e.target.closest('button');if(b){qty.value=b.dataset.n;renderCalc()}});
 qty.addEventListener('input',renderCalc);
 renderCalc();
+/* ===== Baixar PDF direto (sem janela de impressão): html2canvas + jsPDF =====
+   Todas as páginas saem com o MESMO tamanho (a do maior bloco); as menores crescem de verdade. */
+(function(){
+  var SITE='https://www.leanttro.com/';
+  function loadImg(u){return new Promise(function(res){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=u})}
+  function frac(t){t=(t||'50%').trim();if(t==='left'||t==='top')return 0;if(t==='right'||t==='bottom')return 1;if(t==='center')return .5;if(/%$/.test(t))return parseFloat(t)/100;return .5}
+  /* recorta a imagem (object-fit:cover + object-position) direto no canvas, pois o html2canvas é pouco confiável com isso */
+  function bake(doc,im,src){
+    if(!src||!src.naturalWidth)return;
+    var r=im.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return;
+    var cs=doc.defaultView.getComputedStyle(im),pos=(cs.objectPosition||'50% 50%').split(' ');
+    var nw=src.naturalWidth,nh=src.naturalHeight,k=2,c=document.createElement('canvas');c.width=w*k;c.height=h*k;
+    var x=c.getContext('2d'),sc=Math.max(w/nw,h/nh),dw=nw*sc,dh=nh*sc;
+    x.drawImage(src,(w-dw)*frac(pos[0])*k,(h-dh)*frac(pos[1]||pos[0])*k,dw*k,dh*k);
+    try{im.src=c.toDataURL('image/png')}catch(e){return}
+    im.removeAttribute('srcset');im.style.objectFit='fill';im.style.objectPosition='0 0';
+  }
+  var btn=document.getElementById('pdfDl'),ov=document.getElementById('pdfOv'),pg=document.getElementById('pgwrap');
+  btn.addEventListener('click',async function(){
+    if(btn.disabled)return;
+    var W=1200,links=[],cuts=[],box=null;
+    btn.disabled=true;ov.style.display='grid';window.scrollTo(0,0);
+    try{
+      if(document.fonts){await document.fonts.ready;await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "Plus Jakarta Sans"')}));await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "DM Sans"')}))}
+      var pre={},imgs=Array.prototype.slice.call(pg.querySelectorAll('img'));
+      await Promise.all(imgs.map(async function(im,idx){im.loading='eager';im.dataset.pi=idx;pre[idx]=await loadImg(im.currentSrc||im.src)}));
+      await new Promise(function(r){setTimeout(r,300)});
+      var s=Math.min(2,Math.sqrt(13e6/(W*pg.scrollHeight*1.3)));
+      var c=await html2canvas(pg,{scale:s,useCORS:true,backgroundColor:'#ffffff',windowWidth:W,scrollX:0,scrollY:0,
+        onclone:function(doc){
+          var root=doc.getElementById('pgwrap');
+          /* congela animações e efeitos que o html2canvas não desenha direito */
+          var st=doc.createElement('style');
+          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}';
+          doc.head.appendChild(st);
+          /* some o que não faz sentido no PDF */
+          [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .nav-wa,.site-header .menu-toggle'),function(el){el.style.display='none'});
+          [].forEach.call(root.querySelectorAll('.mock-img img'),function(im){bake(doc,im,pre[im.dataset.pi])});
+          var secs=[].slice.call(root.querySelectorAll('main > section'));
+          /* páginas: capa | canais + como funciona | o que você recebe | calculadora + diferenciais | contato + rodapé */
+          var groups=[[0],[1,2],[3],[4,5],[6]].filter(function(g){return g.every(function(i){return i<secs.length})});
+          var gOf=[];groups.forEach(function(g,gi){g.forEach(function(i){gOf[i]=gi})});
+          var b0=root.getBoundingClientRect(),tops=secs.map(function(sec){return sec.getBoundingClientRect().top-b0.top});
+          var starts=groups.map(function(g,gi){return gi===0?0:tops[g[0]]});starts.push(b0.height);
+          var hs=groups.map(function(g,gi){return starts[gi+1]-starts[gi]}),H=Math.max.apply(null,hs);
+          /* cada página cresce até a altura H: a última seção do grupo estica, com conteúdo centralizado */
+          groups.forEach(function(g,gi){
+            var el=secs[g[g.length-1]],own=el.getBoundingClientRect().height,extra=H-hs[gi];
+            if(extra<=0)return;
+            el.style.minHeight=Math.ceil(own+extra)+'px';
+            el.style.display='flex';el.style.flexDirection='column';el.style.justifyContent='center';
+          });
+          box=root.getBoundingClientRect();
+          groups.forEach(function(g,gi){if(gi>0)cuts.push(Math.round(secs[g[0]].getBoundingClientRect().top-box.top))});
+          root.querySelectorAll('a[href]').forEach(function(a){
+            var r=a.getBoundingClientRect();if(!r.width||!r.height)return;
+            var hr=a.getAttribute('href'),url=a.href,page=0;
+            if(hr.charAt(0)==='#'){
+              var t=hr.length>1?doc.getElementById(hr.slice(1)):null,si=-1;
+              if(t){for(var j=0;j<secs.length;j++){if(secs[j]===t||secs[j].contains(t)){si=j;break}}}
+              if(si>=0)page=gOf[si]+1;
+              else if(t&&root.querySelector('footer')&&root.querySelector('footer').contains(t))page=groups.length;
+              else if(t)page=1;else url=SITE;
+            }else if(hr.charAt(0)==='/'){url=SITE.replace(/\/$/,'')+hr}
+            links.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height,url:url,page:page});
+          });
+        }});
+      var k=c.width/box.width,w=297,mm=w/box.width;
+      var ys=[0].concat(cuts,[Math.round(box.height)]),pdf=null,pages=[];
+      var H2=0;for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
+      var hmm=H2*mm,o=w>=hmm?'l':'p',fullH=Math.max(1,Math.round(H2*k));
+      for(var i=0;i<ys.length-1;i++){
+        var y0=ys[i],y1=ys[i+1],ph=y1-y0;if(ph<=0)continue;
+        var sy=Math.round(y0*k),sliceH=Math.max(1,Math.min(Math.round(ph*k),c.height-sy));
+        var sc=document.createElement('canvas');sc.width=c.width;sc.height=fullH;
+        var sx=sc.getContext('2d');
+        sx.fillStyle='#ffffff';sx.fillRect(0,0,sc.width,sc.height);
+        sx.drawImage(c,0,sy,c.width,sliceH,0,0,sc.width,sliceH);
+        if(sliceH<fullH){sx.drawImage(sc,0,sliceH-1,sc.width,1,0,sliceH,sc.width,fullH-sliceH)}
+        if(!pdf){pdf=new window.jspdf.jsPDF({unit:'mm',format:[w,hmm],orientation:o,compress:true})}
+        else{pdf.addPage([w,hmm],o)}
+        pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,hmm);
+        pages.push({y0:y0,y1:y1});
+      }
+      links.forEach(function(l){
+        var cy=l.y+l.h/2;
+        for(var n=0;n<pages.length;n++){
+          if(cy>=pages[n].y0&&cy<pages[n].y1){
+            pdf.setPage(n+1);
+            pdf.link(l.x*mm,(l.y-pages[n].y0)*mm,l.w*mm,l.h*mm,(l.page&&l.page<=pages.length)?{pageNumber:l.page}:{url:l.url||SITE});
+            break;
+          }
+        }
+      });
+      pdf.setPage(1);pdf.setDisplayMode('fullwidth','continuous');
+      pdf.save('postagem-otimizada-leanttro.pdf');
+    }catch(e){console.error(e);alert('Não foi possível gerar o PDF. Tente novamente.')}
+    ov.style.display='none';btn.disabled=false;
+  });
+})();
 </script>
 </body>
 </html>
