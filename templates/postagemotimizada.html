@@ -765,7 +765,7 @@ renderCalc();
   var btn=document.getElementById('pdfDl'),ov=document.getElementById('pdfOv'),pg=document.getElementById('pgwrap');
   btn.addEventListener('click',async function(){
     if(btn.disabled)return;
-    var W=1200,links=[],cuts=[],box=null;
+    var W=1200,links=[],cuts=[],box=null,hy=0,fy=0;
     btn.disabled=true;ov.style.display='grid';window.scrollTo(0,0);
     try{
       if(document.fonts){await document.fonts.ready;await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "Plus Jakarta Sans"')}));await Promise.all([500,600,700,800].map(function(w){return document.fonts.load(w+' 16px "DM Sans"')}))}
@@ -814,6 +814,7 @@ renderCalc();
           if(secs[5])pts.push(T(secs[5]));
           pts.sort(function(a,b){return a-b});
           pts.forEach(function(y){cuts.push(Math.round(y))});
+          var hd=root.querySelector('.site-header'),ft=root.querySelector('footer');hy=hd?Math.round(hd.getBoundingClientRect().bottom-box.top):0;fy=ft?Math.round(T(ft)):0;
           var pageOfY=function(y){var n=0;cuts.forEach(function(c){if(y>=c)n++});return n+1};
           root.querySelectorAll('a[href]').forEach(function(a){
             var r=a.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -827,7 +828,7 @@ renderCalc();
         }});
       var k=c.width/box.width,w=297,mm=w/box.width;
       var ys=[0].concat(cuts,[Math.round(box.height)]),pdf=null,pages=[];
-      var H2=Math.round(box.width*210/297);for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
+      var H2=Math.round(box.width*9/16);for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
       var hmm=H2*mm,o=w>=hmm?'l':'p',fullH=Math.max(1,Math.round(H2*k));
       for(var i=0;i<ys.length-1;i++){
         var y0=ys[i],y1=ys[i+1],ph=y1-y0;if(ph<=0)continue;
@@ -835,18 +836,21 @@ renderCalc();
         var sc=document.createElement('canvas');sc.width=c.width;sc.height=fullH;
         var sx=sc.getContext('2d');
         paintBg(sx,sc.width,sc.height);
-        sx.drawImage(c,0,sy,c.width,sliceH,0,Math.round((fullH-sliceH)/2),sc.width,sliceH);
+        var last=(i===ys.length-2),tf=(i===0?Math.min(hy,ph):0),bf=(last&&fy>y0&&fy<y1?y1-fy:0),mid=ph-tf-bf,room=H2-tf-bf,mo=(room-mid)/2;
+        var seg=function(a,b,d){var ha=Math.round((b-a)*k);if(ha<=0)return;var sa=Math.round((y0+a)*k);ha=Math.min(ha,c.height-sa);if(ha<=0)return;sx.drawImage(c,0,sa,c.width,ha,0,Math.round(d*k),sc.width,ha)};
+        seg(0,tf,0);seg(tf,tf+mid,tf+mo);seg(ph-bf,ph,H2-bf);
+        var map=(function(tf,bf,mo,y0,y1){return function(y){if(y<y0+tf)return y-y0;if(y>=y1-bf)return H2-(y1-y);return tf+mo+(y-y0-tf)}})(tf,bf,mo,y0,y1);
         if(!pdf){pdf=new window.jspdf.jsPDF({unit:'mm',format:[w,hmm],orientation:o,compress:true})}
         else{pdf.addPage([w,hmm],o)}
         pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,hmm);
-        pages.push({y0:y0,y1:y1,off:(H2-ph)/2});
+        pages.push({y0:y0,y1:y1,map:map});
       }
       links.forEach(function(l){
         var cy=l.y+l.h/2;
         for(var n=0;n<pages.length;n++){
           if(cy>=pages[n].y0&&cy<pages[n].y1){
             pdf.setPage(n+1);
-            pdf.link(l.x*mm,(l.y-pages[n].y0+pages[n].off)*mm,l.w*mm,l.h*mm,(l.page&&l.page<=pages.length)?{pageNumber:l.page}:{url:l.url||SITE});
+            pdf.link(l.x*mm,pages[n].map(l.y)*mm,l.w*mm,l.h*mm,(l.page&&l.page<=pages.length)?{pageNumber:l.page}:{url:l.url||SITE});
             break;
           }
         }
