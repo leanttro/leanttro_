@@ -737,6 +737,31 @@ renderCalc();
     try{im.src=c.toDataURL('image/png')}catch(e){return}
     im.removeAttribute('srcset');im.style.objectFit='fill';im.style.objectPosition='0 0';
   }
+  /* pinta, em cada página, o mesmo fundo em degradê que o body tem no site (o html2canvas não pega o body) */
+  function paintBg(x,w,h){
+    x.fillStyle='#c9a8ff';x.fillRect(0,0,w,h);
+    var a=120*Math.PI/180,L=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)),dx=Math.sin(a)*L/2,dy=-Math.cos(a)*L/2,cx=w/2,cy=h/2;
+    var lg=x.createLinearGradient(cx-dx,cy-dy,cx+dx,cy+dy);
+    [[0,'#f3ebff'],[.45,'#dcc5ff'],[.8,'#a76bff'],[1,'#8a3df0']].forEach(function(t){lg.addColorStop(t[0],t[1])});
+    x.fillStyle=lg;x.fillRect(0,0,w,h);
+    [[0,1,.4,.4,'230,214,255',.95,.75],[1,0,.35,.4,'205,170,255',.8,.7],[.78,.42,.45,.55,'176,120,255',.85,.72],[1,1,.4,.6,'106,31,224',1,.75],[0,0,.45,.55,'255,255,255',1,.7]]
+    .forEach(function(l){
+      x.save();x.translate(l[0]*w,l[1]*h);x.scale(l[2]*w,l[3]*h);
+      var g=x.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,'rgba('+l[4]+','+l[5]+')');g.addColorStop(l[6],'rgba('+l[4]+',0)');g.addColorStop(1,'rgba('+l[4]+',0)');
+      x.fillStyle=g;x.fillRect(-1,-1,2,2);
+      x.restore();
+    });
+  }
+  /* logo branco (o filtro brightness/invert do CSS não é desenhado pelo html2canvas) */
+  function bakeWhite(doc,im,src){
+    if(!src||!src.naturalWidth)return;
+    var r=im.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return;
+    var k=2,c=document.createElement('canvas');c.width=w*k;c.height=h*k;var x=c.getContext('2d');
+    x.drawImage(src,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    try{im.src=c.toDataURL('image/png')}catch(e){return}
+    im.removeAttribute('srcset');im.style.filter='none';
+  }
   var btn=document.getElementById('pdfDl'),ov=document.getElementById('pdfOv'),pg=document.getElementById('pgwrap');
   btn.addEventListener('click',async function(){
     if(btn.disabled)return;
@@ -748,68 +773,80 @@ renderCalc();
       await Promise.all(imgs.map(async function(im,idx){im.loading='eager';im.dataset.pi=idx;pre[idx]=await loadImg(im.currentSrc||im.src)}));
       await new Promise(function(r){setTimeout(r,300)});
       var s=Math.min(2,Math.sqrt(13e6/(W*pg.scrollHeight*1.3)));
-      var c=await html2canvas(pg,{scale:s,useCORS:true,backgroundColor:'#ffffff',windowWidth:W,scrollX:0,scrollY:0,
+      var c=await html2canvas(pg,{scale:s,useCORS:true,backgroundColor:null,windowWidth:W,scrollX:0,scrollY:0,
         onclone:function(doc){
           var root=doc.getElementById('pgwrap');
           /* congela animações e efeitos que o html2canvas não desenha direito */
           var st=doc.createElement('style');
-          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}';
+          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}.channel-grid,.deliv-grid{grid-template-columns:repeat(3,1fr)!important}';
           doc.head.appendChild(st);
           /* some o que não faz sentido no PDF */
           [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .nav-wa,.site-header .menu-toggle'),function(el){el.style.display='none'});
           [].forEach.call(root.querySelectorAll('.mock-img img'),function(im){bake(doc,im,pre[im.dataset.pi])});
+          [].forEach.call(root.querySelectorAll('.site-header .logo img,.cta-logo img'),function(im){bakeWhite(doc,im,pre[im.dataset.pi])});
+          /* calculadora vira uma tabela de valores (só no PDF; o site não muda) */
+          var cg=root.querySelector('.calc-grid');
+          if(cg){
+            var th='padding:11px 16px;text-align:left;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(100deg,#7200f5,#8e18ff)',
+                td=function(i,r){return 'padding:11px 16px;font-size:15px;color:#2a2040;border-top:1px solid #c9ddf7;background:'+(i%2?'#e6f1ff':'#f3f8ff')+(r?';text-align:right;font-weight:800':'')},
+                tb='width:100%;border-collapse:separate;border-spacing:0;border:1px solid #c9ddf7;border-radius:14px;overflow:hidden;font-family:inherit';
+            var rows=Object.keys(PRECOS).map(function(k,i){return '<tr><td style="'+td(i)+'"><b>'+PRECOS[k].nome+'</b></td><td style="'+td(i,1)+'">'+brl(PRECOS[k].valor)+' <span style="font-weight:500;font-size:12px">/ postagem</span></td></tr>'}).join('');
+            var ds=DESCONTOS.slice().sort(function(a,b){return a.min-b.min}),mn=ds.length?ds[0].min:0;
+            var drows='<tr><td style="'+td(0)+'">1 a '+(mn-1)+' postagens</td><td style="'+td(0,1)+'">—</td></tr>'+ds.map(function(d,i){return '<tr><td style="'+td(i+1)+'">A partir de '+d.min+' postagens/mês</td><td style="'+td(i+1,1)+';color:#7625ef">'+d.pct+'% de desconto</td></tr>'}).join('');
+            var box2=doc.createElement('div');
+            box2.style.cssText='display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start;margin-top:8px';
+            box2.innerHTML='<div><table style="'+tb+'"><thead><tr><th style="'+th+'">Canal</th><th style="'+th+';text-align:right">Valor</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+              +'<div><table style="'+tb+'"><thead><tr><th style="'+th+'">Quantidade por mês</th><th style="'+th+';text-align:right">Desconto de volume</th></tr></thead><tbody>'+drows+'</tbody></table>'
+              +'<p style="font-size:12.5px;line-height:1.45;color:#3b3150;margin:14px 2px 14px">Valor por postagem, por canal. Inclui publicação e 2 alterações por conteúdo, em cada canal. Prazo a combinar. Valores ilustrativos.</p>'
+              +'<a href="#contato" style="display:inline-block;padding:13px 24px;border-radius:99px;background:linear-gradient(100deg,#7200f5,#8e18ff);color:#fff;font-weight:800;font-size:14px;text-decoration:none">Quero um plano →</a></div>';
+            cg.parentNode.replaceChild(box2,cg);
+          }
           var secs=[].slice.call(root.querySelectorAll('main > section'));
-          /* páginas: capa | canais + como funciona | o que você recebe | calculadora + diferenciais | contato + rodapé */
-          var groups=[[0],[1,2],[3],[4,5],[6]].filter(function(g){return g.every(function(i){return i<secs.length})});
-          var gOf=[];groups.forEach(function(g,gi){g.forEach(function(i){gOf[i]=gi})});
-          var b0=root.getBoundingClientRect(),tops=secs.map(function(sec){return sec.getBoundingClientRect().top-b0.top});
-          var starts=groups.map(function(g,gi){return gi===0?0:tops[g[0]]});starts.push(b0.height);
-          var hs=groups.map(function(g,gi){return starts[gi+1]-starts[gi]}),H=Math.max.apply(null,hs);
-          /* cada página cresce até a altura H: a última seção do grupo estica, com conteúdo centralizado */
-          groups.forEach(function(g,gi){
-            var el=secs[g[g.length-1]],own=el.getBoundingClientRect().height,extra=H-hs[gi];
-            if(extra<=0)return;
-            el.style.minHeight=Math.ceil(own+extra)+'px';
-            el.style.display='flex';el.style.flexDirection='column';el.style.justifyContent='center';
-          });
           box=root.getBoundingClientRect();
-          groups.forEach(function(g,gi){if(gi>0)cuts.push(Math.round(secs[g[0]].getBoundingClientRect().top-box.top))});
+          var T=function(el){return el.getBoundingClientRect().top-box.top};
+          var ch=root.querySelectorAll('.channel'),dv=root.querySelectorAll('.deliv-grid > *'),pts=[];
+          if(secs[1])pts.push(T(secs[1]));
+          if(ch.length>3)pts.push(T(ch[3])-18);
+          if(secs[2])pts.push(T(secs[2]));
+          if(secs[3])pts.push(T(secs[3]));
+          if(dv.length>3)pts.push(T(dv[3])-14);
+          if(secs[4])pts.push(T(secs[4]));
+          if(secs[5])pts.push(T(secs[5]));
+          pts.sort(function(a,b){return a-b});
+          pts.forEach(function(y){cuts.push(Math.round(y))});
+          var pageOfY=function(y){var n=0;cuts.forEach(function(c){if(y>=c)n++});return n+1};
           root.querySelectorAll('a[href]').forEach(function(a){
             var r=a.getBoundingClientRect();if(!r.width||!r.height)return;
             var hr=a.getAttribute('href'),url=a.href,page=0;
             if(hr.charAt(0)==='#'){
-              var t=hr.length>1?doc.getElementById(hr.slice(1)):null,si=-1;
-              if(t){for(var j=0;j<secs.length;j++){if(secs[j]===t||secs[j].contains(t)){si=j;break}}}
-              if(si>=0)page=gOf[si]+1;
-              else if(t&&root.querySelector('footer')&&root.querySelector('footer').contains(t))page=groups.length;
-              else if(t)page=1;else url=SITE;
+              var t=hr.length>1?doc.getElementById(hr.slice(1)):null;
+              if(t)page=pageOfY(T(t));else url=SITE;
             }else if(hr.charAt(0)==='/'){url=SITE.replace(/\/$/,'')+hr}
             links.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height,url:url,page:page});
           });
         }});
       var k=c.width/box.width,w=297,mm=w/box.width;
       var ys=[0].concat(cuts,[Math.round(box.height)]),pdf=null,pages=[];
-      var H2=0;for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
+      var H2=Math.round(box.width*210/297);for(var q=0;q<ys.length-1;q++){H2=Math.max(H2,ys[q+1]-ys[q])}
       var hmm=H2*mm,o=w>=hmm?'l':'p',fullH=Math.max(1,Math.round(H2*k));
       for(var i=0;i<ys.length-1;i++){
         var y0=ys[i],y1=ys[i+1],ph=y1-y0;if(ph<=0)continue;
         var sy=Math.round(y0*k),sliceH=Math.max(1,Math.min(Math.round(ph*k),c.height-sy));
         var sc=document.createElement('canvas');sc.width=c.width;sc.height=fullH;
         var sx=sc.getContext('2d');
-        sx.fillStyle='#ffffff';sx.fillRect(0,0,sc.width,sc.height);
-        sx.drawImage(c,0,sy,c.width,sliceH,0,0,sc.width,sliceH);
-        if(sliceH<fullH){sx.drawImage(sc,0,sliceH-1,sc.width,1,0,sliceH,sc.width,fullH-sliceH)}
+        paintBg(sx,sc.width,sc.height);
+        sx.drawImage(c,0,sy,c.width,sliceH,0,Math.round((fullH-sliceH)/2),sc.width,sliceH);
         if(!pdf){pdf=new window.jspdf.jsPDF({unit:'mm',format:[w,hmm],orientation:o,compress:true})}
         else{pdf.addPage([w,hmm],o)}
         pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,hmm);
-        pages.push({y0:y0,y1:y1});
+        pages.push({y0:y0,y1:y1,off:(H2-ph)/2});
       }
       links.forEach(function(l){
         var cy=l.y+l.h/2;
         for(var n=0;n<pages.length;n++){
           if(cy>=pages[n].y0&&cy<pages[n].y1){
             pdf.setPage(n+1);
-            pdf.link(l.x*mm,(l.y-pages[n].y0)*mm,l.w*mm,l.h*mm,(l.page&&l.page<=pages.length)?{pageNumber:l.page}:{url:l.url||SITE});
+            pdf.link(l.x*mm,(l.y-pages[n].y0+pages[n].off)*mm,l.w*mm,l.h*mm,(l.page&&l.page<=pages.length)?{pageNumber:l.page}:{url:l.url||SITE});
             break;
           }
         }
