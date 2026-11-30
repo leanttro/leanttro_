@@ -778,10 +778,10 @@ renderCalc();
           var root=doc.getElementById('pgwrap');
           /* congela animações e efeitos que o html2canvas não desenha direito */
           var st=doc.createElement('style');
-          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}.channel-grid,.deliv-grid{grid-template-columns:repeat(3,1fr)!important}';
+          st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.hero-art-image-wrap:before,.hero-art-image-wrap:after{display:none!important}.hero-art-image{opacity:1!important;transform:none!important;filter:none!important}.gradient{background:none!important;-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.hero h1 .gradient{-webkit-text-fill-color:#7a2cf0!important;color:#7a2cf0!important}.site-header{position:relative!important}.channel-grid,.deliv-grid{grid-template-columns:repeat(3,1fr)!important}.site-header .nav-wa{display:inline-flex!important;margin-left:auto!important}.hero .hero-art-image{width:84%!important;max-width:84%!important;margin:0 auto!important;top:0!important}.hero-art-image-wrap{overflow:visible!important}';
           doc.head.appendChild(st);
           /* some o que não faz sentido no PDF */
-          [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .nav-wa,.site-header .menu-toggle'),function(el){el.style.display='none'});
+          [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .menu-toggle'),function(el){el.style.display='none'});
           [].forEach.call(root.querySelectorAll('.mock-img img'),function(im){bake(doc,im,pre[im.dataset.pi])});
           [].forEach.call(root.querySelectorAll('.site-header .logo img,.cta-logo img'),function(im){bakeWhite(doc,im,pre[im.dataset.pi])});
           /* calculadora vira uma tabela de valores (só no PDF; o site não muda) */
@@ -806,8 +806,7 @@ renderCalc();
           var T=function(el){return el.getBoundingClientRect().top-box.top};
           var ch=root.querySelectorAll('.channel'),dv=root.querySelectorAll('.deliv-grid > *'),pts=[];
           if(secs[1])pts.push(T(secs[1]));
-          if(ch.length>3)pts.push(T(ch[3])-18);
-          if(secs[2])pts.push(T(secs[2]));
+                    if(secs[2])pts.push(T(secs[2]));
           if(secs[3])pts.push(T(secs[3]));
           if(dv.length>3)pts.push(T(dv[3])-14);
           if(secs[4])pts.push(T(secs[4]));
