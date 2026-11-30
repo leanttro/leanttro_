@@ -783,6 +783,7 @@ renderCalc();
           /* some o que não faz sentido no PDF */
           [].forEach.call(root.querySelectorAll('.site-header .menu,.site-header .menu-toggle'),function(el){el.style.display='none'});
           [].forEach.call(root.querySelectorAll('.mock-img img'),function(im){bake(doc,im,pre[im.dataset.pi])});
+          [].forEach.call(root.querySelectorAll('.hero-art-image'),function(im){var src=pre[im.dataset.pi];if(!src||!src.naturalWidth)return;var r=im.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(w*src.naturalHeight/src.naturalWidth);if(!w)return;var c2=document.createElement('canvas');c2.width=w*2;c2.height=h*2;c2.getContext('2d').drawImage(src,0,0,c2.width,c2.height);try{im.src=c2.toDataURL('image/png')}catch(e){return}im.removeAttribute('srcset');im.style.width=w+'px';im.style.height=h+'px';im.style.maxWidth='none';im.style.objectFit='fill'});
           [].forEach.call(root.querySelectorAll('.site-header .logo img,.cta-logo img'),function(im){bakeWhite(doc,im,pre[im.dataset.pi])});
           /* calculadora vira uma tabela de valores (só no PDF; o site não muda) */
           var cg=root.querySelector('.calc-grid');
@@ -801,16 +802,29 @@ renderCalc();
               +'<a href="#contato" style="display:inline-block;padding:13px 24px;border-radius:99px;background:linear-gradient(100deg,#7200f5,#8e18ff);color:#fff;font-weight:800;font-size:14px;text-decoration:none">Quero um plano →</a></div>';
             cg.parentNode.replaceChild(box2,cg);
           }
+          /* entregas: divide em duas caixas brancas completas (pontas arredondadas nas duas páginas) */
+          (function(){
+            var dg=root.querySelector('.deliv-grid');if(!dg||dg.children.length<=3)return;
+            var cont=dg.parentNode,sec=cont.parentNode;
+            var sec2=sec.cloneNode(false);sec2.removeAttribute('id');
+            var cont2=cont.cloneNode(false),dg2=dg.cloneNode(false);
+            var kids=[].slice.call(dg.children).slice(3);kids.forEach(function(k){dg2.appendChild(k)});
+            cont2.appendChild(dg2);
+            var after=false,sib=[].slice.call(cont.children);
+            sib.forEach(function(n){if(after)cont2.appendChild(n);if(n===dg)after=true});
+            sec2.appendChild(cont2);sec.parentNode.insertBefore(sec2,sec.nextSibling);
+          })();
           var secs=[].slice.call(root.querySelectorAll('main > section'));
           box=root.getBoundingClientRect();
           var T=function(el){return el.getBoundingClientRect().top-box.top};
           var ch=root.querySelectorAll('.channel'),dv=root.querySelectorAll('.deliv-grid > *'),pts=[];
-          if(secs[1])pts.push(T(secs[1]));
-                    if(secs[2])pts.push(T(secs[2]));
+          var pn=root.querySelector('.channel-panel'),PAD=22;
+          if(pn){var pr=pn.getBoundingClientRect(),pt=pr.top-box.top;pts.push(pt-PAD);pts.push(pt+pr.height+PAD)}else if(secs[1])pts.push(T(secs[1]));
+                    if(secs[2]&&!pn)pts.push(T(secs[2]));
           if(secs[3])pts.push(T(secs[3]));
-          if(dv.length>3)pts.push(T(dv[3])-14);
-          if(secs[4])pts.push(T(secs[4]));
+                    if(secs[4])pts.push(T(secs[4]));
           if(secs[5])pts.push(T(secs[5]));
+          if(secs[6])pts.push(T(secs[6]));
           pts.sort(function(a,b){return a-b});
           pts.forEach(function(y){cuts.push(Math.round(y))});
           var hd=root.querySelector('.site-header'),ft=root.querySelector('footer');hy=hd?Math.round(hd.getBoundingClientRect().bottom-box.top):0;fy=ft?Math.round(T(ft)):0;
