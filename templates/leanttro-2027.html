@@ -587,7 +587,7 @@
 #app-painel button{font-family:inherit}
 #app-painel :focus-visible{outline:3px solid #6518ee;outline-offset:3px}
 #app-painel .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#app-painel .pn-header{height:76px;background:#fff;display:flex;align-items:center;gap:28px;padding:0 max(4vw,24px);box-shadow:0 1px 0 #eee8f8;position:sticky;top:0;z-index:30}
+#app-painel .pn-header{height:76px;background:#fff;display:flex;align-items:center;gap:28px;padding:0 max(4vw,24px);box-shadow:0 1px 0 #eee8f8;position:relative;z-index:30}
 #app-painel .pn-brand img{display:block;width:160px;height:auto}
 #app-painel .pn-nav{display:flex;align-items:stretch;height:100%;gap:30px;margin-left:auto;font-weight:800;font-size:15px}
 #app-painel .pn-nav a{display:flex;align-items:center;gap:9px;color:#4a14c4;position:relative;opacity:.78}
@@ -615,7 +615,7 @@
 #app-painel .pn-hero-slim h1{font-size:clamp(34px,4.4vw,52px)}
 #app-painel .laptop-wrap{position:relative;display:flex;justify-content:center;align-items:center;margin-right:-4%}
 #app-painel .laptop-svg{width:100%;max-width:620px;height:auto;display:block;overflow:visible}
-#app-painel .spark{position:absolute;left:2%;top:2%;width:clamp(28px,4.5vw,56px);height:auto}
+#app-painel .spark{display:none;position:absolute;left:2%;top:2%;width:clamp(28px,4.5vw,56px);height:auto}
 #app-painel .hero-wave{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(54px,8vw,110px);z-index:1;display:block}
 #app-painel .pn-main{max-width:1180px;margin:0 auto;padding:24px 28px 30px}
 #app-painel .pn-main h2:focus{outline:none}
@@ -689,15 +689,6 @@
 #app-painel .form-card{padding:26px 28px}
 #app-painel .form-card h2{font-size:24px;margin:0 0 6px;font-weight:900}
 #app-painel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-#app-painel .method{padding:24px;margin:0;display:flex;flex-direction:column}
-#app-painel .method h2{display:flex;align-items:center;gap:12px;font-size:22px;margin:0 0 4px;font-weight:900}
-#app-painel .method .ico{flex:none;width:48px;height:48px;border-radius:14px;background:#f3ecff;display:grid;place-items:center;color:#7a3df0}
-#app-painel .method .ico svg{width:30px;height:30px}
-#app-painel .method h3{font-size:13px;letter-spacing:1px;color:#5a22c8;margin:16px 0 4px}
-#app-painel .method p{margin:0;color:#3f3552}
-#app-painel .method ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-#app-painel .method li{background:#f7f2ff;border-radius:10px;padding:8px 12px}
-#app-painel .method li b{color:#5a22c8}
 #app-painel .empty{text-align:center;padding:50px 24px}
 #app-painel .empty svg{width:72px;height:72px;color:#6518ee;margin-bottom:12px}
 #app-painel .empty h2{font-size:26px;font-weight:900;margin:0 0 6px}
@@ -886,6 +877,91 @@
 .faq-item p a{color:var(--purple);font-weight:700}
 .faq-item summary:focus-visible{outline:3px solid var(--purple2);outline-offset:-3px}
 @media(max-width:760px){.faq-section{padding:55px 0 45px}.faq-inner{padding:0 20px}.faq-item summary{padding:16px 18px}.faq-item summary h3{font-size:15.5px}.faq-item p{padding:0 18px 18px;font-size:15px}}
+
+/* ===== Conteúdo: cartões dos métodos e botão de PDF ===== */
+#app-painel .msg.ok{color:#14733f;font-weight:700}
+#app-painel .pdf-btn svg{fill:none;width:24px;height:24px}
+#app-painel .pdf-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:26px 30px;background:linear-gradient(110deg,#f6efff,#ebe0ff)}
+#app-painel .pdf-banner h2{font-size:25px;font-weight:900;margin:0 0 6px}
+#app-painel .pdf-banner p{margin:0;max-width:64ch;font-size:17px;color:#3f3552}
+#app-painel .pdf-act{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#app-painel .pdf-act .msg{margin:0;min-height:0;max-width:300px;font-size:15px}
+#app-painel .pl-pdf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 20px}
+#app-painel .pl-pdf .msg{margin:0;min-height:0;font-size:15px}
+#app-painel .cont-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+#app-painel .cont-nav a{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:800;font-size:16px;color:#4b1fa8;text-decoration:none}
+#app-painel .cont-nav a:hover{background:#f6efff}
+#app-painel .method{padding:30px;scroll-margin-top:90px}
+#app-painel .mt-head{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1.5px solid var(--line)}
+#app-painel .method .ico{flex:none;width:58px;height:58px;border-radius:16px;background:#f3ecff;display:grid;place-items:center;color:#7a3df0}
+#app-painel .method .ico svg{width:34px;height:34px}
+#app-painel .mt-n{display:block;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7a3df0;margin-bottom:2px}
+#app-painel .mt-head h2{font-size:30px;font-weight:900;line-height:1.1;margin:0}
+#app-painel .mt-head h2:focus{outline:none}
+#app-painel .mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;align-items:start}
+#app-painel .method h3{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#5a22c8;font-weight:900;margin:24px 0 8px}
+#app-painel .mt-grid>div>h3:first-child{margin-top:0}
+#app-painel .method p{margin:0;font-size:17px;line-height:1.6;color:#3f3552}
+#app-painel .method .mt-lead{font-size:19px;line-height:1.55;color:#160d35}
+#app-painel .mt-pts,#app-painel .mt-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+#app-painel .mt-pts li{background:#f7f2ff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:1px;font-size:16.5px;color:#3f3552}
+#app-painel .mt-pts li b{color:#5a22c8;font-size:17px}
+#app-painel .mt-steps{counter-reset:passo}
+#app-painel .mt-steps li{counter-increment:passo;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:17px;line-height:1.5;color:#3f3552}
+#app-painel .mt-steps li:before{content:counter(passo);width:32px;height:32px;border-radius:50%;background:#6518ee;color:#fff;font-weight:900;font-size:16px;display:grid;place-items:center}
+#app-painel .mt-ex{margin-top:22px;background:#fff8cc;border-radius:6px 6px 18px 6px;padding:14px 18px 16px;box-shadow:0 8px 14px -8px rgba(40,10,90,.35)}
+#app-painel .mt-ex b{display:block;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#5a22c8;margin-bottom:5px}
+#app-painel .mt-ex p{color:#2b2140}
+#app-painel .mx{display:grid;gap:8px;padding:12px;border-radius:16px;background:#faf7ff;border:1.5px solid var(--line)}
+#app-painel .mx-b{border-radius:10px;padding:10px 12px;background:var(--tom,#fff1a1);display:flex;flex-direction:column;gap:3px;min-width:0}
+#app-painel .mx-b b{font-size:15px;font-weight:900;color:#160d35;line-height:1.2;overflow-wrap:break-word}
+#app-painel .mx-b span{font-size:13px;line-height:1.3;color:#3f3552}
+#app-painel .mx-quad{grid-template-columns:1fr 1fr}#app-painel .mx-quad .mx-b{min-height:92px}
+#app-painel .mx-plano{grid-template-columns:repeat(3,1fr)}#app-painel .mx-plano .mx-b{min-height:116px}
+#app-painel .mx-p7{grid-template-columns:repeat(12,1fr)}#app-painel .mx-p7 .mx-b{grid-column:span 3;min-height:76px}#app-painel .mx-p7 .mx-b:nth-child(n+5){grid-column:span 4}
+#app-painel .mx-canvas{grid-template-columns:repeat(10,1fr);grid-template-areas:"par par ati ati pro pro rel rel seg seg" "par par rec rec pro pro can can seg seg" "cus cus cus cus cus rev rev rev rev rev"}
+#app-painel .mx-canvas .mx-b{padding:8px 8px;min-height:62px}#app-painel .mx-canvas .mx-b b{font-size:12.5px}
+#app-painel .mx-a-parcerias{grid-area:par}#app-painel .mx-a-atividades{grid-area:ati}#app-painel .mx-a-recursos{grid-area:rec}#app-painel .mx-a-proposta{grid-area:pro}#app-painel .mx-a-relacionamento{grid-area:rel}#app-painel .mx-a-canais{grid-area:can}#app-painel .mx-a-segmentos{grid-area:seg}#app-painel .mx-a-custos{grid-area:cus}#app-painel .mx-a-receitas{grid-area:rev}
+@media(max-width:900px){
+  #app-painel .mt-grid{grid-template-columns:1fr}
+  #app-painel .method{padding:22px 18px}
+  #app-painel .mt-head h2{font-size:25px}
+  #app-painel .pdf-banner{padding:22px 18px}
+  #app-painel .pdf-act,#app-painel .pdf-act .pbtn{width:100%;max-width:none}
+}
+@media(max-width:560px){
+  #app-painel .mx-canvas{grid-template-columns:1fr 1fr;grid-template-areas:none}
+  #app-painel .mx-canvas .mx-b{grid-area:auto!important}
+  #app-painel .mx-p7{grid-template-columns:1fr 1fr}#app-painel .mx-p7 .mx-b,#app-painel .mx-p7 .mx-b:nth-child(n+5){grid-column:auto}
+  #app-painel .mx-plano{grid-template-columns:1fr}
+}
+
+/* ===== Faixa de anúncios e popup (Leanttro) ===== */
+#app-painel .pn-faixa{background:#190d2d;color:#fff;overflow:hidden;white-space:nowrap;font-size:15px;font-weight:700;border-bottom:1px solid #2d1a52}
+#app-painel .pn-faixa-track{display:inline-flex;min-width:max-content;animation:pnFaixa 55s linear infinite;will-change:transform}
+#app-painel .pn-faixa:hover .pn-faixa-track,#app-painel .pn-faixa:focus-within .pn-faixa-track{animation-play-state:paused}
+#app-painel .pn-faixa-grupo{display:inline-flex;align-items:center;flex:none}
+#app-painel .pn-faixa a{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:11px 26px;min-height:44px}
+#app-painel .pn-faixa a:hover{color:#d7f43a}
+#app-painel .pn-faixa a:focus-visible{outline:3px solid #d7f43a;outline-offset:-3px}
+#app-painel .pn-faixa a b{color:#d7f43a;font-weight:900}
+#app-painel .pn-faixa a:after{content:"";width:6px;height:6px;border-radius:50%;background:#8d4cff;margin-left:16px}
+@keyframes pnFaixa{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#app-painel .pn-faixa{overflow-x:auto}#app-painel .pn-faixa-track{animation:none}#app-painel .pn-faixa-grupo[aria-hidden="true"]{display:none}}
+#pn-ad{position:fixed;right:20px;bottom:20px;z-index:80;width:min(380px,calc(100vw - 32px));background:#fff;border-radius:22px;box-shadow:0 22px 60px rgba(40,10,90,.38);overflow:hidden;font-family:'DM Sans',Inter,system-ui,Arial,sans-serif;color:#160d35;animation:pnAdIn .45s ease-out both}
+#pn-ad[hidden]{display:none}
+#pn-ad img{display:block;width:100%;height:150px;object-fit:cover;background:#efe5ff}
+#pn-ad .ad-corpo{padding:18px 20px 20px}
+#pn-ad .ad-tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#5a22c8;background:#f3ecff;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+#pn-ad h2{font-size:21px;line-height:1.2;font-weight:900;margin:0 0 6px}
+#pn-ad p{margin:0 0 16px;font-size:16px;line-height:1.5;color:#3f3552}
+#pn-ad .ad-cta{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:16px;background:linear-gradient(110deg,#8737ff,#5a08df);color:#fff;font-weight:900;font-size:17px;text-decoration:none;text-align:center;padding:12px 16px}
+#pn-ad .ad-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(25,13,45,.72);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+#pn-ad .ad-x:hover{background:rgba(25,13,45,.9)}
+#pn-ad .ad-x:focus-visible,#pn-ad .ad-cta:focus-visible{outline:3px solid #d7f43a;outline-offset:2px}
+@keyframes pnAdIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#pn-ad{animation:none}}
+@media(max-width:560px){#pn-ad{right:16px;bottom:16px}#pn-ad img{height:120px}}
 </style>
 </head>
 <body>
@@ -1111,6 +1187,9 @@
     </div>
     <button type="button" class="pn-burger" id="pn-burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </header>
+  <div class="pn-faixa" id="pn-faixa" role="region" aria-label="Serviços da Leanttro">
+    <div class="pn-faixa-track" id="pn-faixa-track"></div>
+  </div>
   <div id="hero-slot"></div>
   <main class="pn-main">
     <div id="view" tabindex="-1" aria-live="off"></div>
@@ -1605,7 +1684,7 @@ function makeSaver(getData, statusEl, send){
   return saver;
 }
 
-const HERO_LAPTOP = "<div class=\"laptop-wrap\" aria-label=\"Notebook exibindo um gráfico de crescimento\">\n      <svg class=\"spark\" viewBox=\"0 0 50 50\" fill=\"none\" stroke=\"#8d3cff\" stroke-width=\"4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 34l16-6M16 16l9-10M30 26l15-4\"/></svg>\n      <svg class=\"laptop-svg\" viewBox=\"0 0 560 330\" role=\"img\" aria-label=\"Gráfico de barras crescente no notebook\">\n        <defs>\n          <linearGradient id=\"gBar\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b987ff\"/><stop offset=\"1\" stop-color=\"#5410d6\"/></linearGradient>\n          <linearGradient id=\"gScr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#efe5ff\"/></linearGradient>\n          <linearGradient id=\"gDeck\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1f2f7\"/><stop offset=\".55\" stop-color=\"#bfc3d0\"/><stop offset=\"1\" stop-color=\"#8a8e9d\"/></linearGradient>\n          <linearGradient id=\"gLip\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8c909e\"/><stop offset=\"1\" stop-color=\"#3b3d48\"/></linearGradient>\n          <filter id=\"shd\" x=\"-15%\" y=\"-20%\" width=\"130%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"16\" stdDeviation=\"13\" flood-color=\"#08001a\" flood-opacity=\".6\"/></filter>\n        </defs>\n        <g filter=\"url(#shd)\">\n          <path d=\"M68 230 L498 187 L520 244 L18 290Z\" fill=\"url(#gDeck)\"/>\n          <path d=\"M18 290 L520 244 L518 256 L26 304Z\" fill=\"url(#gLip)\"/>\n          <path d=\"M214 276 L330 265 L334 276 L212 288Z\" fill=\"#a9adbb\" opacity=\".8\"/>\n          <g transform=\"matrix(1,-.1,.0476,1,60,58)\">\n            <rect width=\"430\" height=\"172\" rx=\"12\" fill=\"#0f0d1a\"/>\n            <rect x=\"9\" y=\"9\" width=\"412\" height=\"148\" rx=\"4\" fill=\"url(#gScr)\"/>\n            <text x=\"24\" y=\"28\" font-size=\"8\" font-weight=\"800\" fill=\"#8c7ca7\" font-family=\"Inter,Arial,sans-serif\">LEANTTRO • PAINEL</text>\n            <text x=\"24\" y=\"52\" font-size=\"12\" font-weight=\"800\" fill=\"#2a0f60\" font-family=\"Inter,Arial,sans-serif\">Desempenho do</text>\n            <text x=\"24\" y=\"66\" font-size=\"12\" font-weight=\"800\" fill=\"#2a0f60\" font-family=\"Inter,Arial,sans-serif\">seu negócio</text>\n            <rect x=\"24\" y=\"80\" width=\"62\" height=\"6\" rx=\"3\" fill=\"#e6dafa\"/><rect x=\"24\" y=\"93\" width=\"44\" height=\"6\" rx=\"3\" fill=\"#efe6fc\"/>\n            <g stroke=\"#e8def8\" stroke-width=\"1\"><path d=\"M110 70H414M110 100H414M110 130H414\"/></g>\n            <path d=\"M110 148H414\" stroke=\"#d9cbf2\"/>\n            <g fill=\"url(#gBar)\">\n              <rect x=\"118\" y=\"126\" width=\"28\" height=\"22\" rx=\"3\"/><rect x=\"160\" y=\"114\" width=\"28\" height=\"34\" rx=\"3\"/><rect x=\"202\" y=\"102\" width=\"28\" height=\"46\" rx=\"3\"/><rect x=\"244\" y=\"90\" width=\"28\" height=\"58\" rx=\"3\"/><rect x=\"286\" y=\"74\" width=\"28\" height=\"74\" rx=\"3\"/><rect x=\"328\" y=\"56\" width=\"28\" height=\"92\" rx=\"3\"/><rect x=\"370\" y=\"38\" width=\"28\" height=\"110\" rx=\"3\"/>\n            </g>\n            <polyline points=\"132,110 174,98 216,86 258,74 300,58 342,40 384,22\" fill=\"none\" stroke=\"#7b2ff7\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n            <g transform=\"translate(384 22) rotate(-24)\"><path d=\"M11 0L-5 -9V9Z\" fill=\"#7b2ff7\"/></g>\n          </g>\n        </g>\n      </svg>\n    </div>";
+const HERO_LAPTOP = "<div class=\"laptop-wrap\" aria-label=\"Notebook exibindo um gráfico de crescimento\">\n      \n      <svg class=\"laptop-svg\" viewBox=\"0 0 560 330\" role=\"img\" aria-label=\"Gráfico de barras crescente no notebook\">\n        <defs>\n          <linearGradient id=\"gBar\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b987ff\"/><stop offset=\"1\" stop-color=\"#5410d6\"/></linearGradient>\n          <linearGradient id=\"gScr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#efe5ff\"/></linearGradient>\n          <linearGradient id=\"gDeck\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1f2f7\"/><stop offset=\".55\" stop-color=\"#bfc3d0\"/><stop offset=\"1\" stop-color=\"#8a8e9d\"/></linearGradient>\n          <linearGradient id=\"gLip\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8c909e\"/><stop offset=\"1\" stop-color=\"#3b3d48\"/></linearGradient>\n          <filter id=\"shd\" x=\"-15%\" y=\"-20%\" width=\"130%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"16\" stdDeviation=\"13\" flood-color=\"#08001a\" flood-opacity=\".6\"/></filter>\n        </defs>\n        <g filter=\"url(#shd)\">\n          <path d=\"M68 230 L498 187 L520 244 L18 290Z\" fill=\"url(#gDeck)\"/>\n          <path d=\"M18 290 L520 244 L518 256 L26 304Z\" fill=\"url(#gLip)\"/>\n          <path d=\"M214 276 L330 265 L334 276 L212 288Z\" fill=\"#a9adbb\" opacity=\".8\"/>\n          <g transform=\"matrix(1,-.1,.0476,1,60,58)\">\n            <rect width=\"430\" height=\"172\" rx=\"12\" fill=\"#0f0d1a\"/>\n            <rect x=\"9\" y=\"9\" width=\"412\" height=\"148\" rx=\"4\" fill=\"url(#gScr)\"/>\n            <text x=\"24\" y=\"28\" font-size=\"8\" font-weight=\"800\" fill=\"#8c7ca7\" font-family=\"Inter,Arial,sans-serif\">LEANTTRO • PAINEL</text>\n            <text x=\"24\" y=\"52\" font-size=\"12\" font-weight=\"800\" fill=\"#2a0f60\" font-family=\"Inter,Arial,sans-serif\">Desempenho do</text>\n            <text x=\"24\" y=\"66\" font-size=\"12\" font-weight=\"800\" fill=\"#2a0f60\" font-family=\"Inter,Arial,sans-serif\">seu negócio</text>\n            <rect x=\"24\" y=\"80\" width=\"62\" height=\"6\" rx=\"3\" fill=\"#e6dafa\"/><rect x=\"24\" y=\"93\" width=\"44\" height=\"6\" rx=\"3\" fill=\"#efe6fc\"/>\n            <g stroke=\"#e8def8\" stroke-width=\"1\"><path d=\"M110 70H414M110 100H414M110 130H414\"/></g>\n            <path d=\"M110 148H414\" stroke=\"#d9cbf2\"/>\n            <g fill=\"url(#gBar)\">\n              <rect x=\"118\" y=\"126\" width=\"28\" height=\"22\" rx=\"3\"/><rect x=\"160\" y=\"114\" width=\"28\" height=\"34\" rx=\"3\"/><rect x=\"202\" y=\"102\" width=\"28\" height=\"46\" rx=\"3\"/><rect x=\"244\" y=\"90\" width=\"28\" height=\"58\" rx=\"3\"/><rect x=\"286\" y=\"74\" width=\"28\" height=\"74\" rx=\"3\"/><rect x=\"328\" y=\"56\" width=\"28\" height=\"92\" rx=\"3\"/><rect x=\"370\" y=\"38\" width=\"28\" height=\"110\" rx=\"3\"/>\n            </g>\n            <polyline points=\"132,110 174,98 216,86 258,74 300,58 342,40 384,22\" fill=\"none\" stroke=\"#7b2ff7\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n            <g transform=\"translate(384 22) rotate(-24)\"><path d=\"M11 0L-5 -9V9Z\" fill=\"#7b2ff7\"/></g>\n          </g>\n        </g>\n      </svg>\n    </div>";
 const HERO_WAVE = "<svg class=\"hero-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n    <path d=\"M0 58C220 14 430 16 650 50C900 90 1170 108 1440 32V120H0Z\" fill=\"#7c2df0\" opacity=\".38\"/>\n    <path d=\"M0 58C220 14 430 16 650 50C900 90 1170 108 1440 32\" fill=\"none\" stroke=\"#c39bff\" stroke-width=\"2\" opacity=\".75\"/>\n    <path d=\"M0 84C250 50 480 60 720 88C960 116 1200 116 1440 70V120H0Z\" fill=\"#fff\"/>\n  </svg>";
 const HERO_WAVE_SVG = "<svg class=\"hero-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n    <path d=\"M0 58C220 14 430 16 650 50C900 90 1170 108 1440 32V120H0Z\" fill=\"#7c2df0\" opacity=\".38\"/>\n    <path d=\"M0 58C220 14 430 16 650 50C900 90 1170 108 1440 32\" fill=\"none\" stroke=\"#c39bff\" stroke-width=\"2\" opacity=\".75\"/>\n    <path d=\"M0 84C250 50 480 60 720 88C960 116 1200 116 1440 70V120H0Z\" fill=\"#fff\"/>\n  </svg>";
 const Q_ICON = "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M24 96V22a9 9 0 0 1 9-9h29l23 23v14\"/><path d=\"M62 13v23h23\"/><path d=\"M38 50h30M38 64h14\"/><path d=\"M36 98v-10M47 98V80M58 98V70\"/><circle cx=\"84\" cy=\"84\" r=\"22\" fill=\"#f6eeff\"/><path d=\"m73 84 8 8 14-16\"/><path d=\"m100 100 12 12\" stroke-width=\"9\"/></svg>";
@@ -1830,31 +1909,361 @@ function estadoPronto(root, ctx, diag){
 
 /* ---------- Tela 3: Conteúdo ---------- */
 const METODOS = [
-  { t: 'Análise SWOT', ic: ICON.diag, que: 'Um retrato simples da sua empresa, por dentro e por fora.',
-    pts: [['Forças', 'o que você faz bem'], ['Fraquezas', 'o que precisa melhorar'], ['Oportunidades', 'o que o mercado oferece'], ['Ameaças', 'o que pode atrapalhar']],
-    uso: 'enxergar onde você é forte e onde precisa agir primeiro.', ex: 'Força: atendimento rápido e clientes fiéis. Ameaça: um concorrente forte na sua cidade.' },
-  { t: 'Matriz BCG', ic: ICON.diag, que: 'Separa seus produtos e serviços em quatro grupos.',
-    pts: [['Estrela', 'vende muito e cresce'], ['Vaca leiteira', 'vende bem e dá lucro'], ['Interrogação', 'promete, mas é incerto'], ['Abacaxi', 'vende pouco e cresce pouco']],
-    uso: 'decidir onde investir mais e o que repensar.', ex: 'Estrela: o seu produto campeão de vendas. Abacaxi: um item parado no estoque há meses.' },
-  { t: 'Business Model Canvas', ic: ICON.diag, que: 'Seu negócio inteiro em uma única página, com 9 blocos.',
-    pts: [['Clientes', 'para quem você vende'], ['Proposta de valor', 'o que você entrega'], ['Canais', 'como você chega até eles'], ['Receitas e custos', 'quanto entra e quanto sai']],
-    uso: 'entender como sua empresa funciona e gera dinheiro.', ex: 'Canais: site, loja física e Instagram. Receita: vendas e assinaturas.' },
-  { t: 'Marketing 7Ps', ic: ICON.diag, que: 'Sete pontos que formam a sua estratégia de marketing.',
-    pts: [['Produto e Preço', 'o que vende e quanto custa'], ['Praça e Promoção', 'onde vende e como divulga'], ['Pessoas e Processos', 'quem atende e como funciona'], ['Evidência física', 'o que o cliente vê e sente']],
-    uso: 'organizar o marketing sem deixar nenhuma peça de fora.', ex: 'Uma loja de roupas define o produto (camisetas), onde vende (loja e Instagram) e como divulga (cupom de estreia).' },
-  { t: 'Plano de ação de 90 dias', ic: ICON.plano, que: 'Transforma análise em tarefas, com prazo e responsável.',
+  { t: 'Análise SWOT', ic: ICON.diag, mat: 'swot',
+    que: 'É uma tabela com quatro quadrantes que mostra a situação da sua empresa: dois falam do que existe dentro dela e dois, do que acontece do lado de fora.',
+    uso: 'enxergar onde você já é forte, onde está vulnerável e por onde começar a agir.',
+    pts: [['Forças', 'o que você faz bem (dentro da empresa)'], ['Fraquezas', 'o que precisa melhorar (dentro da empresa)'], ['Oportunidades', 'o que o mercado oferece (fora)'], ['Ameaças', 'o que pode atrapalhar (fora)']],
+    passos: ['Escreva de 3 a 5 itens em cada quadrante, um por post-it, com frases curtas.', 'Seja sincero nas fraquezas: elas são o ponto de partida da melhoria.', 'Cruze os quadrantes: use as forças para aproveitar oportunidades e corrija as fraquezas que deixam você exposto às ameaças.'],
+    ex: 'Padaria de bairro. Força: pão sempre quentinho e clientes fiéis. Fraqueza: não vende pela internet. Oportunidade: muita gente pede comida por aplicativo. Ameaça: uma rede abriu na esquina.' },
+  { t: 'Matriz BCG', ic: ICON.diag, mat: 'bcg',
+    que: 'Separa seus produtos e serviços em quatro grupos, de acordo com o quanto vendem e o quanto o mercado deles está crescendo.',
+    uso: 'decidir onde investir mais dinheiro e energia, o que testar e o que repensar ou encerrar.',
+    pts: [['Estrela', 'vende muito e o mercado cresce: vale investir'], ['Vaca leiteira', 'vende bem em mercado estável: dá lucro, mantenha'], ['Interrogação', 'mercado cresce, mas vende pouco: teste antes de apostar'], ['Abacaxi', 'vende pouco e não cresce: repense ou encerre']],
+    passos: ['Liste todos os seus produtos e serviços.', 'Para cada um, pergunte: ele vende bem? O mercado dele está crescendo?', 'Coloque no quadrante certo e decida: investir, manter, testar ou repensar.'],
+    ex: 'Loja de roupas. Estrela: a camiseta estampada, que vende muito e está na moda. Vaca leiteira: o jeans básico, venda constante. Interrogação: a linha fitness, que é nova. Abacaxi: o casaco de lã parado desde o inverno passado.' },
+  { t: 'Business Model Canvas', ic: ICON.diag, mat: 'canvas',
+    que: 'Mostra o seu negócio inteiro em uma única página, dividido em 9 blocos que explicam como a empresa funciona e como ganha dinheiro.',
+    uso: 'entender (e explicar para os outros) para quem você vende, o que entrega e como o dinheiro entra e sai.',
+    pts: [['Clientes', 'para quem você vende'], ['Proposta de valor', 'o que você entrega de melhor'], ['Canais e relacionamento', 'como chega até eles e como os trata'], ['Atividades, recursos e parcerias', 'o que você faz, precisa ter e quem ajuda'], ['Receitas e custos', 'quanto entra e quanto sai']],
+    passos: ['Comece por Clientes e Proposta de valor: são o coração do negócio.', 'Depois preencha como você chega até eles (canais) e como os trata (relacionamento).', 'Em seguida, o que você faz, o que precisa ter e quem ajuda.', 'Termine com receitas e custos e confira se a conta fecha.'],
+    ex: 'Estúdio de pilates. Clientes: moradores do bairro. Proposta: aula em grupo pequeno, com atenção individual. Canais: Instagram e indicação. Receita: mensalidades. Custos: aluguel e instrutores.' },
+  { t: 'Marketing 7Ps', ic: ICON.diag, mat: 'p7',
+    que: 'São sete pontos que, juntos, formam a estratégia de marketing de um negócio. Funcionam muito bem para quem vende serviços.',
+    uso: 'organizar o marketing sem esquecer nenhuma peça e descobrir qual ponto fraco está pesando nas vendas.',
+    pts: [['Produto e Preço', 'o que vende e quanto custa'], ['Praça e Promoção', 'onde vende e como divulga'], ['Pessoas e Processos', 'quem atende e como o trabalho acontece'], ['Evidência física', 'o que o cliente vê e sente (loja, site, embalagem)']],
+    passos: ['Escreva como está hoje cada um dos 7 pontos.', 'Marque os que estão fracos ou ainda não foram definidos.', 'Escolha 1 ou 2 para melhorar primeiro, em vez de mexer em tudo ao mesmo tempo.'],
+    ex: 'Uma loja de roupas define o produto (camisetas), onde vende (loja e Instagram) e como divulga (cupom de estreia).' },
+  { t: 'Plano de ação de 90 dias', ic: ICON.plano, mat: 'plano',
+    que: 'Transforma o que você descobriu nas análises em tarefas concretas, com prazo e responsável, para os próximos três meses.',
+    uso: 'sair do papel e colocar o planejamento em prática, em um prazo curto o bastante para executar.',
     pts: [['Metas', 'poucos objetivos claros'], ['Ações', 'o que fazer, passo a passo'], ['Prazos', 'quem faz e até quando'], ['Revisão', 'conferir o resultado todo mês']],
-    uso: 'sair do papel e colocar o planejamento em prática.', ex: 'Meta: mais pedidos pelo site. Ação: publicar 3 posts por semana. Prazo: 30 dias.' }
+    passos: ['Escolha de 1 a 3 metas para o trimestre.', 'Quebre cada meta em ações pequenas e distribua entre o mês 1, 2 e 3.', 'Defina quem faz cada ação e até quando.', 'Uma vez por mês, confira o que foi feito e ajuste o rumo.'],
+    ex: 'Meta: mais pedidos pelo site. Ação: publicar 3 posts por semana. Prazo: 30 dias.' }
 ];
+
+/* Mini-desenho da estrutura de cada método (usa os blocos das matrizes do plano) */
+function miniMatriz(m){
+  if (m.mat === 'plano') {
+    return el('div', { class: 'mx mx-plano', role: 'img', 'aria-label': 'Quadro com três colunas: ' + COLUNAS.map(c => c.t).join(', ') },
+      COLUNAS.map((c, i) => el('div', { class: 'mx-b', 'data-tom': ['peach', 'yellow', 'mint'][i] }, el('b', { text: c.t }), el('span', { text: ['Ideias e tarefas', 'Quem já começou', 'Já concluído'][i] }))));
+  }
+  const mt = MATRIZES.find(x => x.id === m.mat);
+  return el('div', { class: 'mx mx-' + mt.layout, role: 'img', 'aria-label': 'Estrutura: ' + mt.blocos.map(b => b.t).join(', ') },
+    mt.blocos.map(b => el('div', { class: 'mx-b mx-a-' + b.id, 'data-tom': b.tom }, el('b', { text: (mt.layout === 'canvas' && b.id === 'relacionamento') ? 'Relação com clientes' : b.t }), mt.layout === 'canvas' ? null : el('span', { text: b.d }))));
+}
+
 async function renderConteudo(root, ctx){
   heroSlot.replaceChildren(heroSlim('Conteúdo', 'Entenda, em poucas palavras, cada método usado no seu planejamento.'));
-  root.append(el('div', { class: 'grid2' }, METODOS.map((m, i) =>
+  const msg = el('p', { class: 'msg', role: 'status', 'aria-live': 'polite', hidden: true });
+  const btn = botaoPdf('Baixar guia em PDF');
+  btn.addEventListener('click', () => baixarPdf(btn, msg));
+  root.append(el('section', { class: 'panel pdf-banner', 'aria-labelledby': 'pdf-t' },
+    el('div', { class: 'pdf-txt' },
+      el('h2', { id: 'pdf-t', text: 'Leve o guia com você' }),
+      el('p', { text: 'Um PDF bonito com a explicação de cada método e as suas matrizes preenchidas. Se você ainda não montou o seu plano, ele traz as matrizes em branco para você preencher.' })),
+    el('div', { class: 'pdf-act' }, btn, msg)));
+  root.append(el('nav', { class: 'cont-nav', 'aria-label': 'Ir para um método' },
+    METODOS.map((m, i) => el('a', { href: '#m' + i, onclick: e => { e.preventDefault(); const h = document.getElementById('m' + i); if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, m.t))));
+  root.append(...METODOS.map((m, i) =>
     el('article', { class: 'panel method', 'aria-labelledby': 'm' + i },
-      el('h2', { id: 'm' + i }, el('span', { class: 'ico' }, svg(m.ic)), m.t),
-      el('h3', { text: 'O QUE É' }), el('p', { text: m.que }),
-      el('h3', { text: 'PARA QUE SERVE' }), el('p', { text: 'Para ' + m.uso }),
-      el('h3', { text: 'OS PONTOS' }), el('ul', null, m.pts.map(p => el('li', null, el('b', { text: p[0] }), ' — ' + p[1]))),
-      el('h3', { text: 'EXEMPLO SIMPLES' }), el('p', { text: m.ex })))));
+      el('header', { class: 'mt-head' },
+        el('span', { class: 'ico' }, svg(m.ic)),
+        el('div', null, el('span', { class: 'mt-n', text: 'Método ' + (i + 1) + ' de ' + METODOS.length }), el('h2', { id: 'm' + i, tabindex: '-1', text: m.t }))),
+      el('div', { class: 'mt-grid' },
+        el('div', { class: 'mt-txt' },
+          el('h3', { text: 'O que é' }), el('p', { class: 'mt-lead', text: m.que }),
+          el('h3', { text: 'Para que serve' }), el('p', { text: 'Para ' + m.uso }),
+          el('h3', { text: 'Os pontos' }), el('ul', { class: 'mt-pts' }, m.pts.map(p => el('li', null, el('b', { text: p[0] }), el('span', { text: p[1] })))) ),
+        el('div', { class: 'mt-vis' },
+          el('h3', { text: 'Como ele é' }), miniMatriz(m),
+          el('h3', { text: 'Como preencher' }), el('ol', { class: 'mt-steps' }, m.passos.map(s => el('li', { text: s }))),
+          el('div', { class: 'mt-ex' }, el('b', { text: 'Exemplo simples' }), el('p', { text: m.ex })))))));
+}
+
+/* ---------- PDF: guia dos métodos + matrizes e plano da pessoa (gerado no navegador, baixa direto) ---------- */
+const PDF_TONS = { mint: [198, 240, 216], pink: [255, 208, 223], blue: [205, 228, 255], peach: [255, 220, 192], yellow: [255, 241, 161], lilac: [226, 211, 255] };
+const PDF_COR = { roxo: [101, 24, 238], roxoEsc: [74, 26, 168], escuro: [25, 13, 45], texto: [44, 34, 70], muted: [112, 101, 138], linha: [221, 205, 247], lav: [243, 237, 255], papel: [250, 247, 255], lima: [215, 244, 58] };
+const pdfLimpa = s => String(s == null ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/\u00A0/g, ' ').replace(/[^\x20-\x7E\u00A1-\u00FF\n]/g, '');
+const PT = 0.3528; // 1 pt em mm
+
+let jsPdfPromise = null;
+function carregarJsPdf(){
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if (jsPdfPromise) return jsPdfPromise;
+  const urls = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  jsPdfPromise = (async () => {
+    for (const u of urls) {
+      try {
+        await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.async = true; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error('x')); }; document.head.append(s); });
+        if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+      } catch (e) { /* tenta a próxima fonte */ }
+    }
+    jsPdfPromise = null;
+    throw new Error('Não consegui carregar o gerador de PDF. Confira sua conexão e tente de novo.');
+  })();
+  return jsPdfPromise;
+}
+
+function botaoPdf(rotulo){
+  const b = el('button', { type: 'button', class: 'pbtn pdf-btn' },
+    svg('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>'),
+    el('span', { class: 'pdf-lbl', text: rotulo }));
+  return b;
+}
+
+/* dadosFn (opcional): devolve o plano mais recente que está na tela, mesmo se ainda não foi salvo */
+async function baixarPdf(btn, msg, dadosFn){
+  const lbl = btn.querySelector('.pdf-lbl'), antes = lbl.textContent;
+  btn.disabled = true; lbl.textContent = 'Gerando o seu PDF…'; msg.hidden = true;
+  try {
+    const [JsPDF, plano, diag] = await Promise.all([carregarJsPdf(), dadosFn ? null : api.getPlan().catch(() => null), api.getDiagnostic().catch(() => null)]);
+    const dados = dadosFn ? dadosFn() : (plano && plano.status === 'ready' ? (plano.dados || {}) : null);
+    const empresa = (diag && (diag.empresa || (diag.dados && diag.dados.empresa))) || '';
+    const doc = montarPdf(JsPDF, dados, empresa);
+    const slug = pdfLimpa(empresa).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    doc.save('planejamento-2027' + (slug ? '-' + slug : '') + '.pdf');
+    msg.className = 'msg ok'; msg.textContent = dados ? 'PDF baixado, com as suas matrizes e o seu plano.' : 'PDF baixado. Monte o seu plano no painel para ele vir preenchido.'; msg.hidden = false;
+  } catch (e) {
+    msg.className = 'msg bad'; msg.textContent = (e && e.message) || 'Não foi possível gerar o PDF agora.'; msg.hidden = false;
+  } finally { btn.disabled = false; lbl.textContent = antes; }
+}
+
+function montarPdf(JsPDF, dados, empresa){
+  const doc = new JsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = 297, H = 210, M = 16;
+  const cor = (t, c) => (t === 'fill' ? doc.setFillColor : t === 'draw' ? doc.setDrawColor : doc.setTextColor).call(doc, c[0], c[1], c[2]);
+  const fonte = (tam, estilo, c) => { doc.setFont('helvetica', estilo || 'normal'); doc.setFontSize(tam); cor('text', c || PDF_COR.texto); };
+  const linhas = (t, w, tam, estilo) => { fonte(tam, estilo); return doc.splitTextToSize(pdfLimpa(t), w); };
+  /* escreve um parágrafo; devolve o y logo abaixo dele */
+  const para = (t, x, y, w, tam, o) => {
+    o = o || {}; const lh = tam * PT * (o.lh || 1.4);
+    const ls = linhas(t, w, tam, o.estilo); fonte(tam, o.estilo, o.cor);
+    ls.forEach((l, i) => doc.text(l, x, y + i * lh, { baseline: 'top' }));
+    return y + ls.length * lh;
+  };
+  const alturaPara = (t, w, tam, o) => linhas(t, w, tam, o && o.estilo).length * tam * PT * ((o && o.lh) || 1.4);
+  const rotulo = (t, x, y) => { fonte(8, 'bold', PDF_COR.roxoEsc); doc.setCharSpace(0.5); doc.text(pdfLimpa(t).toUpperCase(), x, y, { baseline: 'top' }); doc.setCharSpace(0); return y + 5.2; };
+  const caixa = (x, y, w, h, fill, borda, r) => {
+    cor('fill', fill); if (borda) { cor('draw', borda); doc.setLineWidth(0.3); }
+    doc.roundedRect(x, y, w, h, r == null ? 2.5 : r, r == null ? 2.5 : r, borda ? 'FD' : 'F');
+  };
+  const dia = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const empr = pdfLimpa(empresa).trim();
+
+  /* ===== Capa ===== */
+  cor('fill', PDF_COR.escuro); doc.rect(0, 0, W, H, 'F');
+  cor('fill', [60, 24, 130]); doc.circle(W - 20, 30, 95, 'F');
+  cor('fill', PDF_COR.roxo); doc.circle(W - 5, 205, 70, 'F');
+  cor('fill', PDF_COR.lima); doc.roundedRect(M + 6, 34, 46, 7.5, 3.7, 3.7, 'F');
+  fonte(8.5, 'bold', PDF_COR.escuro); doc.setCharSpace(0.6); doc.text('LEANTTRO', M + 29, 38.9, { align: 'center', baseline: 'middle' }); doc.setCharSpace(0);
+  fonte(40, 'bold', [255, 255, 255]); doc.text('Planejamento', M + 6, 70, { baseline: 'top' }); doc.text('estratégico 2027', M + 6, 86, { baseline: 'top' });
+  fonte(15, 'normal', [221, 205, 247]);
+  doc.text(dados ? 'Guia dos métodos, suas matrizes e o seu plano de 90 dias' : 'Guia dos métodos e matrizes para preencher', M + 6, 110, { baseline: 'top' });
+  if (empr) { fonte(20, 'bold', PDF_COR.lima); doc.text(empr, M + 6, 128, { baseline: 'top' }); }
+  fonte(10.5, 'normal', [200, 180, 245]); doc.text('Gerado em ' + dia, M + 6, empr ? 140 : 128, { baseline: 'top' });
+  const itens = ['Análise SWOT', 'Matriz BCG', 'Business Model Canvas', 'Marketing 7Ps', 'Plano de ação de 90 dias'];
+  fonte(9, 'bold', PDF_COR.lima); doc.setCharSpace(0.5); doc.text('NESTE ARQUIVO', M + 6, 160, { baseline: 'top' }); doc.setCharSpace(0);
+  fonte(10.5, 'normal', [255, 255, 255]); doc.text(itens.join('   ·   '), M + 6, 167, { baseline: 'top', maxWidth: 190 });
+
+  /* ===== Cabeçalho de página interna ===== */
+  const nova = (titulo, sub, tag) => {
+    doc.addPage();
+    cor('fill', PDF_COR.roxo); doc.rect(0, 0, W, 3.2, 'F');
+    fonte(8, 'bold', PDF_COR.roxo); doc.setCharSpace(0.5); doc.text(pdfLimpa(tag || 'GUIA DO MÉTODO'), M, 11, { baseline: 'top' }); doc.setCharSpace(0);
+    fonte(26, 'bold', PDF_COR.escuro); doc.text(pdfLimpa(titulo), M, 18, { baseline: 'top' });
+    let y = 31;
+    if (sub) { y = para(sub, M, 30.5, W - 2 * M, 10.5, { cor: PDF_COR.muted }) + 1.5; }
+    return y;
+  };
+
+  /* ===== Posições dos blocos de cada matriz ===== */
+  const posicoes = (m, x, y, w, h, g) => {
+    const r = {};
+    if (m.layout === 'quad') {
+      const cw = (w - g) / 2, ch = (h - g) / 2;
+      m.blocos.forEach((b, i) => { r[b.id] = { x: x + (i % 2) * (cw + g), y: y + Math.floor(i / 2) * (ch + g), w: cw, h: ch }; });
+    } else if (m.layout === 'canvas') {
+      const cw = (w - 9 * g) / 10, hh = h - 2 * g, r1 = hh * 0.38, r3 = hh * 0.24;
+      const X = c => x + c * (cw + g), Wd = s => cw * s + g * (s - 1);
+      const Y = [y, y + r1 + g, y + 2 * r1 + 2 * g];
+      const put = (id, c, s, row, rs) => { r[id] = { x: X(c), y: Y[row], w: Wd(s), h: rs === 2 ? 2 * r1 + g : (row === 2 ? r3 : r1) }; };
+      put('parcerias', 0, 2, 0, 2); put('atividades', 2, 2, 0, 1); put('recursos', 2, 2, 1, 1); put('proposta', 4, 2, 0, 2);
+      put('relacionamento', 6, 2, 0, 1); put('canais', 6, 2, 1, 1); put('segmentos', 8, 2, 0, 2); put('custos', 0, 5, 2, 1); put('receitas', 5, 5, 2, 1);
+    } else { /* p7: 4 em cima, 3 embaixo */
+      const ch = (h - g) / 2, w4 = (w - 3 * g) / 4, w3 = (w - 2 * g) / 3;
+      m.blocos.forEach((b, i) => { r[b.id] = i < 4 ? { x: x + i * (w4 + g), y, w: w4, h: ch } : { x: x + (i - 4) * (w3 + g), y: y + ch + g, w: w3, h: ch }; });
+    }
+    return r;
+  };
+
+  /* escreve os post-its dentro de um bloco: reduz a letra e, se preciso, usa 2 colunas */
+  const notas = (lista, x, y, w, h, tom) => {
+    const itens = (lista || []).map(n => pdfLimpa(n && n.t).trim()).filter(Boolean);
+    if (!itens.length) { fonte(8, 'italic', PDF_COR.muted); doc.text('Nada preenchido neste quadro.', x + 1, y + 1, { baseline: 'top' }); return; }
+    const px = 2.4, py = 1.7, gap = 1.7;
+    const simular = (fs, nc, alto) => {
+      const cw = (w - (nc - 1) * gap) / nc, lh = fs * PT * 1.28; fonte(fs, 'normal');
+      const cy = Array(nc).fill(0), pos = []; let c = 0, ok = true;
+      for (let i = 0; i < itens.length; i++) {
+        const ls = doc.splitTextToSize(itens[i], cw - 2 * px), bh = ls.length * lh + 2 * py;
+        if (cy[c] + bh > alto + 0.01) { if (c < nc - 1) { c++; } else { ok = false; break; } if (cy[c] + bh > alto + 0.01) { ok = false; break; } }
+        pos.push({ ls, bh, x: x + c * (cw + gap), y: y + cy[c], cw }); cy[c] += bh + gap;
+      }
+      return { ok, pos, lh };
+    };
+    let r = null, fs = 10;
+    for (; fs >= 8; fs -= 0.5) { r = simular(fs, 1, h); if (r.ok) break; }
+    if (!r.ok) { for (fs = 9; fs >= 6; fs -= 0.5) { r = simular(fs, 2, h); if (r.ok) break; } }
+    if (!r.ok) { fs = 6; r = simular(fs, 2, h - 3.5); }
+    r.pos.forEach((p, i) => {
+      caixa(p.x, p.y, p.cw, p.bh, tom, null, 1.6);
+      fonte(fs, 'normal', PDF_COR.escuro);
+      p.ls.forEach((l, k) => doc.text(l, p.x + px, p.y + py + k * r.lh, { baseline: 'top' }));
+    });
+    const resto = itens.length - r.pos.length;
+    if (resto > 0) { fonte(6.8, 'italic', PDF_COR.muted); doc.text('+ ' + resto + (resto === 1 ? ' item' : ' itens') + ' no painel', x + 1, y + h - 3, { baseline: 'top' }); }
+  };
+
+  /* desenha uma matriz: cheia (com post-its) ou só a estrutura */
+  const grade = (m, x, y, w, h, quadro, modo) => {
+    const rs = posicoes(m, x, y, w, h, modo === 'mini' ? 1.8 : 3);
+    m.blocos.forEach(b => {
+      const r = rs[b.id], tom = PDF_TONS[b.tom] || PDF_TONS.yellow;
+      if (modo === 'mini') {
+        caixa(r.x, r.y, r.w, r.h, tom, null, 2);
+        const tf = m.layout === 'canvas' ? 7 : 9.5; fonte(tf, 'bold', PDF_COR.escuro); const tl = doc.splitTextToSize(pdfLimpa((m.layout === 'canvas' && b.id === 'relacionamento') ? 'Relação com clientes' : b.t), r.w - 4);
+        tl.forEach((l, i) => doc.text(l, r.x + 2.2, r.y + 2.2 + i * tf * PT * 1.25, { baseline: 'top' }));
+        if (m.layout !== 'canvas') para(b.d, r.x + 2.2, r.y + 3.2 + tl.length * tf * PT * 1.25, r.w - 4.4, 8, { cor: PDF_COR.texto, lh: 1.3 });
+      } else {
+        caixa(r.x, r.y, r.w, r.h, PDF_COR.papel, PDF_COR.linha, 3);
+        cor('fill', tom); doc.roundedRect(r.x, r.y, r.w, 9.5, 3, 3, 'F'); doc.rect(r.x, r.y + 5, r.w, 4.5, 'F');
+        fonte(10.5, 'bold', PDF_COR.escuro); doc.text(pdfLimpa(b.t), r.x + 3, r.y + 2.6, { baseline: 'top' });
+        fonte(7, 'normal', [70, 55, 100]); doc.text(pdfLimpa(b.d), r.x + r.w - 3, r.y + 3.4, { baseline: 'top', align: 'right', maxWidth: r.w * 0.55 });
+        if (quadro) notas(quadro[b.id], r.x + 2.2, r.y + 11.5, r.w - 4.4, r.h - 13.5, tom);
+      }
+    });
+  };
+
+  /* ===== Páginas de cada método: explicação + matriz da pessoa ===== */
+  METODOS.forEach(mt => {
+    const mat = MATRIZES.find(x => x.id === mt.mat);
+    nova(mt.t, null, 'GUIA DO MÉTODO');
+    const cx = M, cw = 128, dx = 158, dw = W - M - dx;
+    let y = 32;
+    y = rotulo('O que é', cx, y); y = para(mt.que, cx, y, cw, 11, { lh: 1.42 }) + 5;
+    y = rotulo('Para que serve', cx, y); y = para('Para ' + mt.uso, cx, y, cw, 10.5) + 5;
+    y = rotulo('Os pontos', cx, y);
+    mt.pts.forEach(p => {
+      fonte(10, 'bold', PDF_COR.roxoEsc); const tw = doc.getTextWidth(pdfLimpa(p[0]) + ' ');
+      doc.text(pdfLimpa(p[0]), cx + 4, y, { baseline: 'top' });
+      cor('fill', PDF_COR.roxo); doc.circle(cx + 1.2, y + 1.7, 0.9, 'F');
+      const ny = para('- ' + p[1], cx + 4 + tw, y, cw - 4 - tw, 10, {});
+      y = Math.max(y + 5, ny) + 1.6;
+    });
+    y += 3;
+    /* coluna da direita: estrutura do método */
+    let ry = 32;
+    ry = rotulo('Como ele é', dx, ry);
+    const dh = 78;
+    if (mt.mat === 'plano') {
+      const cw3 = (dw - 2 * 1.8) / 3;
+      COLUNAS.forEach((c, i) => {
+        const x = dx + i * (cw3 + 1.8), t = [PDF_TONS.peach, PDF_TONS.yellow, PDF_TONS.mint][i];
+        caixa(x, ry, cw3, dh, t, null, 2); fonte(9, 'bold', PDF_COR.escuro); doc.text(c.t, x + 2.4, ry + 2.6, { baseline: 'top' });
+        para(['Ideias e tarefas', 'Quem já começou', 'Já concluído'][i], x + 2.4, ry + 8, cw3 - 4.8, 7.5, { lh: 1.3 });
+        for (let k = 0; k < 3; k++) caixa(x + 2.2, ry + 20 + k * 17, cw3 - 4.4, 14, [255, 255, 255], null, 1.6);
+      });
+    } else grade(mat, dx, ry, dw, dh, null, 'mini');
+    ry += dh + 6;
+    /* passos + exemplo, embaixo, ocupando a largura toda */
+    let by = Math.max(y, ry);
+    by = Math.max(by, 120);
+    const pw = (W - 2 * M - 8) / 2;
+    let py = rotulo('Como preencher', M, by);
+    mt.passos.forEach((s, i) => {
+      cor('fill', PDF_COR.roxo); doc.circle(M + 2.6, py + 2, 2.6, 'F'); fonte(8, 'bold', [255, 255, 255]); doc.text(String(i + 1), M + 2.6, py + 2.1, { align: 'center', baseline: 'middle' });
+      py = Math.max(py + 6, para(s, M + 8, py, pw - 8, 10, { lh: 1.35 })) + 2;
+    });
+    const ex = 'Exemplo simples: ' + mt.ex;
+    const eh = alturaPara(ex, pw - 10, 10, { lh: 1.4 }) + 9;
+    const ex0 = M + pw + 8;
+    caixa(ex0, by, pw, Math.max(eh, 34), PDF_COR.lav, PDF_COR.linha, 3);
+    rotulo('Exemplo simples', ex0 + 5, by + 5);
+    para(mt.ex, ex0 + 5, by + 11.5, pw - 10, 10, { lh: 1.4 });
+
+    /* página com a matriz da pessoa (ou em branco) */
+    if (mt.mat === 'plano') return;
+    nova(mt.t, mat.frase, dados ? 'SUA MATRIZ PREENCHIDA' : 'MATRIZ EM BRANCO PARA PREENCHER');
+    const q = dados && dados.quadros ? dados.quadros[mat.id] : null;
+    grade(mat, M, 46, W - 2 * M, H - 46 - 14, q || {}, 'cheio');
+  });
+
+  /* ===== Plano de 90 dias da pessoa ===== */
+  const cart = dados && Array.isArray(dados.cartoes) ? dados.cartoes.filter(c => c && pdfLimpa(c.t).trim()) : [];
+  const total = dados && Array.isArray(dados.cartoes) ? dados.cartoes.length : 0, feitos = cart.filter(c => c.col === 'feito').length;
+  const estado = { fazer: ['A fazer', [255, 220, 192]], andando: ['Em andamento', [255, 241, 161]], feito: ['Feito', [198, 240, 216]] };
+  const ordem = c => ['fazer', 'andando', 'feito'].indexOf(c.col);
+  const cols = [1, 2, 3].map(mes => cart.filter(c => (+c.mes || 1) === mes).sort((a, b) => ordem(a) - ordem(b)));
+  const subtitulo = dados ? (cart.length ? feitos + ' de ' + cart.length + ' ações feitas. Cada coluna é um mês do seu plano.' : 'Você ainda não escreveu ações. Adicione no painel e baixe de novo.') : 'Escreva as ações de cada mês, com responsável e prazo.';
+  let y0 = nova('Plano de ação de 90 dias', subtitulo, dados ? 'SEU PLANO' : 'PLANO EM BRANCO PARA PREENCHER');
+  y0 = Math.max(y0, 40) + 3;
+  const gx = 4, colw = (W - 2 * M - 2 * gx) / 3, topo = y0, base = H - 14;
+  const pos = [0, 0, 0];
+  let primeira = true;
+  const desenharCabecalhoCols = (yy) => {
+    [1, 2, 3].forEach((mes, i) => {
+      const x = M + i * (colw + gx);
+      caixa(x, yy, colw, 10, PDF_COR.roxo, null, 2.5); fonte(11, 'bold', [255, 255, 255]); doc.text('Mês ' + mes, x + 4, yy + 5, { baseline: 'middle' });
+      if (cart.length) { fonte(8, 'normal', [221, 205, 247]); doc.text(cols[i].length + (cols[i].length === 1 ? ' ação' : ' ações'), x + colw - 4, yy + 5, { align: 'right', baseline: 'middle' }); }
+    });
+    return yy + 13;
+  };
+  if (!dados || !cart.length) {
+    const yy = desenharCabecalhoCols(topo);
+    [0, 1, 2].forEach(i => {
+      const x = M + i * (colw + gx);
+      for (let k = 0; k < 7; k++) { caixa(x, yy + k * 17, colw, 14.5, [255, 255, 255], PDF_COR.linha, 2); fonte(6.5, 'normal', PDF_COR.muted); doc.text('Ação / quem faz / até quando', x + 3, yy + k * 17 + 2.4, { baseline: 'top' }); }
+    });
+  } else {
+    let yy = desenharCabecalhoCols(topo);
+    while (pos.some((p, i) => p < cols[i].length)) {
+      if (!primeira) { yy = desenharCabecalhoCols(nova('Plano de ação de 90 dias', 'Continuação', 'SEU PLANO') + 3) ; }
+      primeira = false;
+      cols.forEach((lista, i) => {
+        const x = M + i * (colw + gx); let cy = yy;
+        while (pos[i] < lista.length) {
+          const c = lista[pos[i]], t = pdfLimpa(c.t).trim(), ls = linhas(t, colw - 8, 9.5), lh = 9.5 * PT * 1.35;
+          const bh = ls.length * lh + 12;
+          if (cy + bh > base && cy > yy) break;
+          const est = estado[c.col] || estado.fazer;
+          caixa(x, cy, colw, bh, c.col === 'feito' ? [240, 252, 245] : [255, 255, 255], PDF_COR.linha, 2.5);
+          cor('fill', est[1]); doc.roundedRect(x + 3.2, cy + 2.6, 26, 4.6, 2.3, 2.3, 'F');
+          fonte(6.8, 'bold', PDF_COR.escuro); doc.text(est[0], x + 16.2, cy + 4.9, { align: 'center', baseline: 'middle' });
+          fonte(9.5, 'normal', PDF_COR.escuro); ls.forEach((l, k) => doc.text(l, x + 4, cy + 9.4 + k * lh, { baseline: 'top' }));
+          cy += bh + 3; pos[i]++;
+        }
+      });
+      if (pos.every((p, i) => p >= cols[i].length)) break;
+    }
+  }
+
+  /* ===== Fecho ===== */
+  doc.addPage(); cor('fill', PDF_COR.escuro); doc.rect(0, 0, W, H, 'F');
+  cor('fill', [60, 24, 130]); doc.circle(40, 200, 80, 'F');
+  fonte(28, 'bold', [255, 255, 255]); doc.text('Planejamento hoje.', M + 6, 70, { baseline: 'top' });
+  fonte(28, 'bold', PDF_COR.lima); doc.text('Resultados amanhã.', M + 6, 84, { baseline: 'top' });
+  para('Volte ao seu painel sempre que quiser ajustar as matrizes e as ações. Seus post-its e o quadro de 90 dias ficam salvos, e você pode baixar este PDF de novo a qualquer momento.', M + 6, 104, 170, 12, { cor: [221, 205, 247], lh: 1.5 });
+  fonte(12, 'bold', [255, 255, 255]); doc.text('leanttro.com/2027', M + 6, 138, { baseline: 'top' });
+
+  /* ===== Rodapé e numeração ===== */
+  const n = doc.getNumberOfPages();
+  for (let i = 2; i < n; i++) {
+    doc.setPage(i); cor('draw', PDF_COR.linha); doc.setLineWidth(0.3); doc.line(M, H - 10, W - M, H - 10);
+    fonte(7.5, 'normal', PDF_COR.muted); doc.text('Leanttro  ·  Planejamento estratégico 2027' + (empr ? '  ·  ' + empr : ''), M, H - 6.5, { baseline: 'top' });
+    doc.text((i - 1) + ' / ' + (n - 2), W - M, H - 6.5, { align: 'right', baseline: 'top' });
+  }
+  doc.setProperties({ title: 'Planejamento estratégico 2027' + (empr ? ' - ' + empr : ''), author: 'Leanttro', subject: 'Guia dos métodos, matrizes e plano de 90 dias' });
+  return doc;
 }
 
 /* ---------- Tela 4: Plano de 90 dias ---------- */
@@ -2079,8 +2488,12 @@ function planoPronto(root, ctx, plano){
     return card;
   }
 
+  const pdfMsg = el('p', { class: 'msg', role: 'status', 'aria-live': 'polite', hidden: true });
+  const pdfBtn = botaoPdf('Baixar meu plano em PDF');
+  pdfBtn.addEventListener('click', () => baixarPdf(pdfBtn, pdfMsg, () => P));
   root.append(
     el('div', { class: 'note-box' }, 'A IA montou este primeiro rascunho com base no seu diagnóstico e pode errar. Corrija, apague e escreva os seus próprios post-its. Tudo é salvo sozinho.'),
+    el('div', { class: 'pl-pdf' }, pdfBtn, pdfMsg),
     area);
   draw();
 }
@@ -2140,15 +2553,75 @@ document.getElementById('btn-logout').addEventListener('click', async () => {
 });
 document.querySelector('#app-painel .pn-brand').addEventListener('click', e => { e.preventDefault(); go('inicio'); });
 document.querySelector('#app-painel .sr-only').addEventListener('click', e => { e.preventDefault(); view.focus(); });
+/* ---------- Faixa e popup de anúncios da Leanttro (só dentro do painel) ---------- */
+const Anuncio = (function(){
+  const WA = 'https://wa.me/5511913324827?text=';
+  const link = txt => WA + encodeURIComponent(txt);
+  const ITENS = [
+    ['Site profissional a partir de ', 'R$ 700', ', no ar em até 48h', link('Olá! Vim pelo painel de planejamento e quero um orçamento de site.')],
+    ['Artes para Instagram: 5 artes por ', 'R$ 120', ' com legendas prontas', link('Olá! Vim pelo painel de planejamento e quero saber das artes para redes sociais.')],
+    ['Postagem otimizada: ', 'uma pauta', ', vários canais (blog, Reels, YouTube e Google)', link('Olá! Vim pelo painel de planejamento e quero saber da Postagem Otimizada.')],
+    ['Contrato, nota fiscal e ', '50% só depois de aprovar', '', link('Olá! Vim pelo painel de planejamento e quero um orçamento.')],
+    ['Hospedagem e alterações do seu site a partir de ', 'R$ 59/mês', '', link('Olá! Vim pelo painel de planejamento e quero saber do plano mensal do site.')]
+  ];
+  const AD = {
+    img: 'https://directus.leanttro.com/assets/5b0db2ab-689e-48f4-97a1-a341f5ae86e1?width=720&height=300&fit=cover&quality=75&format=webp',
+    tag: 'Leanttro · Sites', titulo: 'Seu site profissional a partir de R$ 700',
+    texto: 'No ar em até 48h, com contrato, nota fiscal e 50% só depois de aprovar.',
+    cta: 'Pedir orçamento no WhatsApp', url: link('Olá! Vi o anúncio no painel e quero um orçamento de site.')
+  };
+  const ESPERA = 5 * 60 * 1000, TENTAR_DE_NOVO = 30 * 1000;
+  let timer = null, popup = null, montada = false;
+  const jaViu = () => { try { return sessionStorage.getItem('lt-anuncio-visto') === '1'; } catch (e) { return false; } };
+  const marcar = () => { try { sessionStorage.setItem('lt-anuncio-visto', '1'); } catch (e) { /* sem storage */ } };
+
+  function montarFaixa(){
+    if (montada) return;
+    const track = document.getElementById('pn-faixa-track'); if (!track) return;
+    const grupo = oculto => el('div', { class: 'pn-faixa-grupo', 'aria-hidden': oculto ? 'true' : null },
+      ITENS.map(it => el('a', { href: it[3], target: '_blank', rel: 'noopener', tabindex: oculto ? '-1' : null }, it[0], el('b', { text: it[1] }), it[2])));
+    track.append(grupo(false), grupo(true));
+    montada = true;
+  }
+  function fechar(){ if (popup) { popup.remove(); popup = null; } }
+  function ocupado(){
+    const a = document.activeElement, tag = a && a.tagName;
+    const digitando = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const modal = document.getElementById('pn-modal');
+    return digitando || (modal && modal.open) || document.hidden;
+  }
+  function mostrar(){
+    timer = null;
+    if (jaViu()) return;
+    if (ocupado()) { timer = setTimeout(mostrar, TENTAR_DE_NOVO); return; }
+    marcar();
+    const img = el('img', { src: AD.img, alt: '', loading: 'lazy' });
+    img.addEventListener('error', () => img.remove());
+    popup = el('aside', { id: 'pn-ad', role: 'dialog', 'aria-label': 'Anúncio da Leanttro' },
+      el('button', { type: 'button', class: 'ad-x', 'aria-label': 'Fechar anúncio', onclick: fechar }, '×'),
+      img,
+      el('div', { class: 'ad-corpo' },
+        el('span', { class: 'ad-tag', text: AD.tag }),
+        el('h2', { text: AD.titulo }), el('p', { text: AD.texto }),
+        el('a', { class: 'ad-cta', href: AD.url, target: '_blank', rel: 'noopener', onclick: () => setTimeout(fechar, 200) }, AD.cta)));
+    document.body.append(popup);
+  }
+  return {
+    start(){ montarFaixa(); clearTimeout(timer); if (!jaViu()) timer = setTimeout(mostrar, ESPERA); },
+    stop(){ clearTimeout(timer); timer = null; fechar(); }
+  };
+})();
 return {
   async enter(session){
     state.session = session;
     document.getElementById('user-name').textContent = session.nome;
     document.getElementById('avatar').textContent = session.nome.trim().charAt(0).toUpperCase();
     state.screen = 'inicio'; firstRender = true;
+    Anuncio.start();
     await render();
   },
   async leave(){
+    Anuncio.stop();
     state.token++;
     if (state.saver) await state.saver.flush();
     state.saver = null; view.textContent = ''; heroSlot.textContent = '';
