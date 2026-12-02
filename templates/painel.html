@@ -272,6 +272,12 @@ input[type=checkbox].row-check{
 .badge-destaque,.badge-premium{background:rgba(183,121,31,.12);color:var(--warn)}
 .badge-em_contato,.badge-contato{background:rgba(15,157,88,.1);color:var(--accent2)}
 .badge-convertido{background:rgba(15,157,88,.18);color:var(--accent2)}
+.org-form{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:600;background:rgba(79,70,229,.12);color:var(--accent);white-space:nowrap}
+.org-sub{display:block;margin-top:3px;color:var(--muted);font-size:.68rem}
+.info-box{background:rgba(127,127,127,.07);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.78rem;line-height:1.5}
+.info-box .ir{display:flex;gap:8px;padding:2px 0}.info-box .ik{color:var(--muted);min-width:118px;flex:none}.info-box .iv{word-break:break-word}
+.info-box pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.7rem;margin:6px 0 0}
+.info-box h4{margin:10px 0 4px;font-size:.78rem}
 
 .action-btn{
   padding:4px 9px;border-radius:5px;font-size:.72rem;font-weight:600;
@@ -444,6 +450,16 @@ input[type=checkbox].row-check{
       <span class="nav-badge" id="badge-leads">0</span>
     </div>
 
+    <div class="nav-section">Planejamento 2027</div>
+    <div class="nav-item" onclick="show('c2027')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Clientes 2027
+    </div>
+    <div class="nav-item" onclick="show('av2027')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Avisos 2027
+    </div>
+
     <div class="nav-section">Hub Jabaquara</div>
     <div class="nav-item" onclick="show('hub-negocios')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -600,6 +616,7 @@ input[type=checkbox].row-check{
           <h3>Leads</h3>
           <div class="table-actions">
             <input class="search-input" id="search-leads" placeholder="🔍 Buscar..." oninput="filterTable('leads')">
+            <select class="filter-sel" id="filter-form-lead" onchange="filterTable('leads')"><option value="">Todas as origens</option></select>
             <select class="filter-sel" id="filter-status-lead" onchange="loadLeads()">
               <option value="">Todos</option>
               <option value="novo">Novo</option>
@@ -625,6 +642,38 @@ input[type=checkbox].row-check{
     </div>
 
     <!-- HUB NEGÓCIOS -->
+    <!-- CLIENTES 2027 -->
+    <div id="sec-c2027" class="section">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Clientes — Planejamento 2027</h3>
+          <div class="table-actions">
+            <input class="search-input" id="search-c2027" placeholder="🔍 Buscar..." oninput="renderC2027()">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Origem</th><th>Análises</th><th>Diagnóstico</th><th>Último acesso</th><th>Criado</th><th>Ações</th></tr></thead>
+          <tbody id="tb-c2027"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AVISOS 2027 -->
+    <div id="sec-av2027" class="section">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Avisos — Planejamento 2027</h3>
+          <div class="table-actions">
+            <button class="btn-primary" onclick="openAv2027()">+ Novo</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Título</th><th>Texto</th><th>Data</th><th>Visível</th><th>Ações</th></tr></thead>
+          <tbody id="tb-av2027"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div id="sec-hub-negocios" class="section">
       <div class="table-wrap">
         <div class="table-header">
@@ -866,12 +915,52 @@ input[type=checkbox].row-check{
   </div>
 </div>
 
+<!-- MODAL CLIENTE 2027 -->
+<div class="modal-overlay" id="modal-c2027">
+  <div class="modal">
+    <div class="modal-head"><h3>Cliente 2027</h3><button class="modal-close" onclick="closeModal('c2027')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="mc-id">
+      <div class="info-box" id="mc-info"></div>
+      <div class="field"><label>Análises permitidas</label><input id="mc-limite" type="number" min="0" max="100" value="1"></div>
+      <div class="field"><label>Conta</label>
+        <select id="mc-ativo"><option value="1">Ativa</option><option value="0">Desativada (não consegue entrar)</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('c2027')">Fechar</button>
+      <button class="btn-primary" onclick="saveC2027()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AVISO 2027 -->
+<div class="modal-overlay" id="modal-av2027">
+  <div class="modal">
+    <div class="modal-head"><h3>Aviso do painel 2027</h3><button class="modal-close" onclick="closeModal('av2027')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ma-id">
+      <div class="field"><label>Título</label><input id="ma-titulo" maxlength="120"></div>
+      <div class="field"><label>Texto</label><textarea id="ma-texto" rows="4" maxlength="600"></textarea></div>
+      <div class="field"><label>Data</label><input id="ma-data" type="date"></div>
+      <div class="field"><label>Visível para os clientes</label>
+        <select id="ma-ativo"><option value="1">Sim</option><option value="0">Não (ocultar)</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('av2027')">Cancelar</button>
+      <button class="btn-primary" onclick="saveAv2027()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL LEAD -->
 <div class="modal-overlay" id="modal-lead">
   <div class="modal">
     <div class="modal-head"><h3>Editar Lead</h3><button class="modal-close" onclick="closeModal('lead')">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="ml-id">
+      <div class="info-box" id="ml-info"></div>
       <div class="field"><label>Status</label>
         <select id="ml-status">
           <option value="novo">Novo</option>
@@ -1147,7 +1236,7 @@ async function api(method, path, body) {
 const sectionTitles = {
   dashboard:'Dashboard', produtos:'Produtos', pedidos:'Pedidos', leads:'Leads',
   'hub-negocios':'Negócios — Hub Jabaquara','hub-categorias':'Categorias do Hub',
-  'hub-avaliacoes':'Avaliações', blog:'Blog / Posts', seo:'SEO Programático', redes:'Redes Sociais', postagem:'Postagem Otimizada', disparos:'Disparos', logs:'Logs'
+  'hub-avaliacoes':'Avaliações', blog:'Blog / Posts', seo:'SEO Programático', redes:'Redes Sociais', postagem:'Postagem Otimizada', disparos:'Disparos', logs:'Logs', c2027:'Clientes — Planejamento 2027', av2027:'Avisos — Planejamento 2027'
 };
 
 function loadSeo(){ const f=document.getElementById('seoFrame'); if(!f.getAttribute('src')) f.setAttribute('src','/admin/seo?embed=1'); }
@@ -1161,7 +1250,7 @@ function show(sec) {
   const loaders = {
     dashboard: loadDashboard, produtos: loadProdutos, pedidos: loadPedidos,
     leads: loadLeads, 'hub-negocios': loadNegocios, 'hub-categorias': loadCategoriasTable,
-    'hub-avaliacoes': loadAvaliacoes, blog: loadBlog, seo: loadSeo, redes: loadRedes, postagem: loadPostagem, disparos: loadDisparos
+    'hub-avaliacoes': loadAvaliacoes, blog: loadBlog, seo: loadSeo, redes: loadRedes, postagem: loadPostagem, disparos: loadDisparos, c2027: loadC2027, av2027: loadAv2027
   };
   if (loaders[sec]) loaders[sec]();
 }
@@ -1251,7 +1340,10 @@ function filterTable(type) {
   }
   if (type === 'leads') {
     const q = document.getElementById('search-leads').value.toLowerCase();
-    const f = _leads.filter(l => !q || (l.nome||'').toLowerCase().includes(q) || (l.email||'').toLowerCase().includes(q));
+    const ff = document.getElementById('filter-form-lead')?.value || '';
+    const f = _leads.filter(l => (!ff || leadForm(l) === ff) && (!q ||
+      (l.nome||'').toLowerCase().includes(q) || (l.email||'').toLowerCase().includes(q) ||
+      (l.telefone||'').includes(q) || (l.empresa||'').toLowerCase().includes(q)));
     renderLeads(f);
   }
   if (type === 'negocios') {
@@ -1394,25 +1486,84 @@ async function loadLeads() {
   const status = document.getElementById('filter-status-lead')?.value || '';
   _leads = await api('GET', '/admin/leads' + (status ? '?status=' + status : ''));
   _selectedLeads.clear();
-  renderLeads(_leads);
+  if (!Array.isArray(_leads)) _leads = [];
+  fillLeadForms();
+  filterTable('leads');
+}
+
+function leadForm(l) {
+  return l.formulario || ((l.origem === 'home' || l.origem === 'google-ads') ? 'home' : (l.origem || 'site'));
+}
+function fillLeadForms() {
+  const sel = document.getElementById('filter-form-lead');
+  if (!sel) return;
+  const atual = sel.value;
+  const nomes = [...new Set(_leads.map(leadForm))].sort();
+  sel.innerHTML = '<option value="">Todas as origens</option>' + nomes.map(n => `<option value="${_esc(n)}">${_esc(n)}</option>`).join('');
+  if (nomes.includes(atual)) sel.value = atual;
 }
 
 function renderLeads(list) {
-  document.getElementById('tb-leads').innerHTML = list.map(l => `
+  document.getElementById('tb-leads').innerHTML = list.map(l => {
+    const f = leadForm(l);
+    const sub = [l.origem !== f ? l.origem : '', l.utm_campaign].filter(Boolean).join(' · ');
+    return `
     <tr>
       <td><input type="checkbox" class="row-check" data-id="${l.id}" data-type="leads" onchange="toggleRow('leads',${l.id},this.checked)"></td>
-      <td>${l.nome || '—'}</td>
-      <td style="font-family:var(--mono);font-size:.73rem">${l.email || '—'}</td>
-      <td style="font-family:var(--mono)">${l.telefone || '—'}</td>
-      <td>${l.interesse || '—'}</td>
-      <td style="color:var(--muted)">${l.origem || '—'}</td>
-      <td><span class="badge badge-${l.status}">${l.status}</span></td>
+      <td>${_esc(l.nome || '—')}</td>
+      <td style="font-family:var(--mono);font-size:.73rem">${_esc(l.email || '—')}</td>
+      <td style="font-family:var(--mono)">${_esc(l.telefone || '—')}</td>
+      <td>${_esc(l.interesse || '—')}</td>
+      <td><span class="org-form">${_esc(f)}</span>${sub ? `<span class="org-sub">${_esc(sub)}</span>` : ''}</td>
+      <td><span class="badge badge-${_esc(l.status)}">${_esc(l.status)}</span></td>
       <td style="color:var(--muted);font-size:.73rem">${fmtDate(l.criado_em)}</td>
       <td>
-        <button class="action-btn" onclick='editLead(${JSON.stringify(l)})'>Editar</button>
-        <button class="action-btn danger" onclick="quickDeleteLead(${l.id})">Excluir</button>
+        <button class="action-btn" onclick="editLeadById(${Number(l.id)})">Editar</button>
+        <button class="action-btn danger" onclick="quickDeleteLead(${Number(l.id)})">Excluir</button>
       </td>
-    </tr>`).join('') || emptyRow(9);
+    </tr>`;
+  }).join('') || emptyRow(9);
+}
+
+function infoRows(pares) {
+  return pares.filter(p => p[1]).map(p => `<div class="ir"><span class="ik">${_esc(p[0])}</span><span class="iv">${p[2] ? p[1] : _esc(p[1])}</span></div>`).join('');
+}
+
+function leadInfoHtml(l) {
+  const d = (l.dados && typeof l.dados === 'object') ? l.dados : {};
+  const tel = l.telefone ? `<a href="https://wa.me/55${_esc(String(l.telefone).replace(/\D/g, ''))}" target="_blank" rel="noopener" style="color:var(--accent)">${_esc(l.telefone)} · abrir WhatsApp</a>` : '';
+  const camp = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ');
+  const p27 = d.planejamento_2027 || {};
+  const extras = {};
+  Object.keys(d).forEach(k => { if (k !== 'interacoes' && k !== 'planejamento_2027') extras[k] = d[k]; });
+  let html = infoRows([
+    ['Nome', l.nome], ['Empresa', l.empresa], ['Telefone', tel, true], ['E-mail', l.email],
+    ['Interesse', l.interesse],
+    ['Formulário', leadForm(l)], ['Canal', l.origem], ['Campanha (UTM)', camp],
+    ['Página de entrada', l.pagina], ['Google Ads', l.gclid ? 'Veio de anúncio (gclid)' : ''],
+    ['Aceitou contato', l.consentimento ? 'Sim' : 'Não informado'],
+    ['Criado em', l.criado_em ? fmtDate(l.criado_em) : '']
+  ]);
+  if (Object.keys(p27).length) {
+    html += '<h4>Planejamento 2027</h4>' + infoRows([
+      ['Site', p27.site], ['Segmento', p27.segmento], ['Diagnóstico', p27.diagnostico]
+    ]);
+  }
+  if (Array.isArray(d.interacoes) && d.interacoes.length) {
+    html += '<h4>Histórico de contatos</h4>' + d.interacoes.map(i =>
+      `<div class="ir"><span class="ik">${_esc(i.formulario || '')}</span><span class="iv">${_esc([i.origem, i.utm_campaign, i.pagina].filter(Boolean).join(' · '))} · ${_esc(i.em ? fmtDate(i.em) : '')}</span></div>`).join('');
+  }
+  if (Object.keys(extras).length) {
+    html += `<h4>Outros dados</h4><pre>${_esc(JSON.stringify(extras, null, 2))}</pre>`;
+  }
+  return html;
+}
+
+function editLeadById(id) {
+  const l = _leads.find(x => Number(x.id) === Number(id));
+  if (!l) return;
+  document.getElementById('ml-info').innerHTML = leadInfoHtml(l);
+  editLead(l);
 }
 
 function editLead(l) {
@@ -1442,6 +1593,117 @@ function quickDeleteLead(id) {
     loadLeads();
   };
   showConfirm('Excluir este lead permanentemente?', 'Esta ação não pode ser desfeita.', true);
+}
+
+// ── PLANEJAMENTO 2027: CLIENTES ──
+let _c27 = [];
+const DIAG_LBL = { none: 'Sem análise', processing: 'Analisando', ready: 'Pronto', erro: 'Erro' };
+const DIAG_CLS = { processing: 'badge-novo', ready: 'badge-convertido', erro: 'badge-perdido' };
+
+async function loadC2027() {
+  const r = await api('GET', '/admin/clientes2027');
+  _c27 = Array.isArray(r) ? r : [];
+  renderC2027();
+}
+
+function renderC2027() {
+  const q = (document.getElementById('search-c2027')?.value || '').toLowerCase();
+  const list = _c27.filter(c => !q || (c.nome || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q)
+    || (c.telefone || '').includes(q) || (c.empresa || '').toLowerCase().includes(q) || (c.site || '').toLowerCase().includes(q));
+  document.getElementById('tb-c2027').innerHTML = list.map(c => {
+    const st = c.diag_status || 'none';
+    const f = c.formulario || 'planejamento-2027';
+    const sub = [c.origem, c.utm_campaign].filter(Boolean).join(' · ');
+    return `<tr>
+      <td>${_esc(c.nome)}${c.ativo ? '' : ' <span class="badge badge-inativo">desativada</span>'}</td>
+      <td style="font-family:var(--mono);font-size:.73rem">${_esc(c.email)}</td>
+      <td style="font-family:var(--mono)">${_esc(c.telefone || '—')}</td>
+      <td><span class="org-form">${_esc(f)}</span>${sub ? `<span class="org-sub">${_esc(sub)}</span>` : ''}</td>
+      <td>${Number(c.analises_usadas)}/${Number(c.analises_limite)}</td>
+      <td><span class="badge ${DIAG_CLS[st] || ''}">${_esc(DIAG_LBL[st] || st)}</span>${c.site ? `<span class="org-sub">${_esc(c.site)}</span>` : ''}</td>
+      <td style="color:var(--muted);font-size:.73rem">${c.ultimo_acesso ? fmtDate(c.ultimo_acesso) : '—'}</td>
+      <td style="color:var(--muted);font-size:.73rem">${fmtDate(c.criado_em)}</td>
+      <td><button class="action-btn" onclick="openC2027(${Number(c.id)})">Abrir</button></td>
+    </tr>`;
+  }).join('') || emptyRow(9);
+}
+
+async function openC2027(id) {
+  const r = await api('GET', '/admin/clientes2027/' + id);
+  if (!r || !r.cliente) { toast('Não foi possível abrir', 'error'); return; }
+  const c = r.cliente;
+  document.getElementById('mc-id').value = c.id;
+  document.getElementById('mc-limite').value = c.analises_limite;
+  document.getElementById('mc-ativo').value = c.ativo ? '1' : '0';
+  const tel = c.telefone ? `<a href="https://wa.me/55${_esc(String(c.telefone).replace(/\D/g, ''))}" target="_blank" rel="noopener" style="color:var(--accent)">${_esc(c.telefone)} · abrir WhatsApp</a>` : '';
+  let html = infoRows([['Nome', c.nome], ['E-mail', c.email], ['WhatsApp', tel, true],
+    ['Criado em', fmtDate(c.criado_em)], ['Último acesso', c.ultimo_acesso ? fmtDate(c.ultimo_acesso) : ''],
+    ['Análises usadas', c.analises_usadas + ' de ' + c.analises_limite]]);
+  (r.diagnosticos || []).forEach(d => {
+    html += `<h4>Diagnóstico #${Number(d.id)} · ${_esc(DIAG_LBL[d.status] || d.status)}</h4>` +
+      infoRows([['Empresa', d.empresa], ['Site', d.site], ['Segmento informado', d.segmento],
+                ['Pedido em', d.pedido_em ? fmtDate(d.pedido_em) : ''], ['Erro', d.erro]]);
+    const dados = d.dados && typeof d.dados === 'object' ? d.dados : {};
+    if (Object.keys(dados).length) html += `<pre>${_esc(Object.entries(dados).filter(e => e[1]).map(e => e[0].toUpperCase() + ':\n' + e[1]).join('\n\n'))}</pre>`;
+  });
+  const rasc = c.rascunho && typeof c.rascunho === 'object' ? c.rascunho : {};
+  if (!(r.diagnosticos || []).some(d => d.status === 'ready' || d.status === 'processing') && Object.keys(rasc).length) {
+    html += `<h4>Rascunho (antes de pedir a análise)</h4><pre>${_esc(JSON.stringify(rasc, null, 2))}</pre>`;
+  }
+  document.getElementById('mc-info').innerHTML = html;
+  openModal('c2027');
+}
+
+async function saveC2027() {
+  const id = document.getElementById('mc-id').value;
+  try {
+    const r = await api('PUT', '/admin/clientes2027/' + id, {
+      analises_limite: parseInt(document.getElementById('mc-limite').value, 10),
+      ativo: document.getElementById('mc-ativo').value === '1'
+    });
+    if (r && r.erro) { toast(r.erro, 'error'); return; }
+    closeModal('c2027'); loadC2027(); toast('Cliente atualizado!', 'success');
+  } catch { toast('Erro ao salvar', 'error'); }
+}
+
+// ── PLANEJAMENTO 2027: AVISOS ──
+let _av27 = [];
+async function loadAv2027() {
+  const r = await api('GET', '/admin/avisos2027');
+  _av27 = Array.isArray(r) ? r : [];
+  document.getElementById('tb-av2027').innerHTML = _av27.map(a => `<tr>
+      <td>${_esc(a.titulo)}</td>
+      <td style="color:var(--muted);max-width:360px">${_esc((a.texto || '').slice(0, 120))}${(a.texto || '').length > 120 ? '…' : ''}</td>
+      <td style="color:var(--muted);font-size:.73rem">${a.data ? fmtDate(a.data) : '—'}</td>
+      <td><span class="badge ${a.ativo ? 'badge-convertido' : 'badge-inativo'}">${a.ativo ? 'sim' : 'não'}</span></td>
+      <td><button class="action-btn" onclick="openAv2027(${Number(a.id)})">Editar</button></td>
+    </tr>`).join('') || emptyRow(5);
+}
+
+function openAv2027(id) {
+  const a = _av27.find(x => Number(x.id) === Number(id)) || {};
+  document.getElementById('ma-id').value = a.id || '';
+  document.getElementById('ma-titulo').value = a.titulo || '';
+  document.getElementById('ma-texto').value = a.texto || '';
+  document.getElementById('ma-data').value = a.data ? new Date(a.data).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+  document.getElementById('ma-ativo').value = a.id && !a.ativo ? '0' : '1';
+  openModal('av2027');
+}
+
+async function saveAv2027() {
+  const id = document.getElementById('ma-id').value;
+  const body = {
+    titulo: document.getElementById('ma-titulo').value.trim(),
+    texto: document.getElementById('ma-texto').value.trim(),
+    data: document.getElementById('ma-data').value,
+    ativo: document.getElementById('ma-ativo').value === '1'
+  };
+  if (!body.titulo) { toast('Informe o título', 'warn'); return; }
+  try {
+    const r = await api(id ? 'PUT' : 'POST', '/admin/avisos2027' + (id ? '/' + id : ''), body);
+    if (r && r.erro) { toast(r.erro, 'error'); return; }
+    closeModal('av2027'); loadAv2027(); toast('Aviso salvo!', 'success');
+  } catch { toast('Erro ao salvar', 'error'); }
 }
 
 // ── BULK SELECTION ──
