@@ -2273,6 +2273,13 @@ _MIG_STMTS = [
         status TEXT NOT NULL DEFAULT 'processing',
         dados JSONB DEFAULT '{}'::jsonb, erro TEXT DEFAULT '',
         saved_at TIMESTAMPTZ, pedido_em TIMESTAMPTZ DEFAULT NOW(), pronto_em TIMESTAMPTZ)""",
+    # recuperação de senha: só guardamos o hash do link; ele vale 1 hora e 1 uso
+    """CREATE TABLE IF NOT EXISTS reset_senha_2027 (
+        id SERIAL PRIMARY KEY, cliente_id INT NOT NULL REFERENCES clientes_2027(id),
+        token_hash TEXT NOT NULL, expira TIMESTAMPTZ NOT NULL, usado BOOLEAN NOT NULL DEFAULT FALSE,
+        criado_em TIMESTAMPTZ DEFAULT NOW())""",
+    "CREATE INDEX IF NOT EXISTS reset2027_hash ON reset_senha_2027 (token_hash)",
+    "ALTER TABLE clientes_2027 ADD COLUMN IF NOT EXISTS sessao_desde BIGINT NOT NULL DEFAULT 0",
 ]
 _mig_ok = False
 _mig_lock = threading.Lock()
@@ -2374,7 +2381,7 @@ def _cli_secret():
     return JWT_SECRET + ":cliente2027"
 
 def _cli_resp(resp, cid):
-    tok = jwt.encode({"cid": cid, "exp": datetime.utcnow() + timedelta(days=30)}, _cli_secret(), algorithm="HS256")
+    tok = jwt.encode({"cid": cid, "iat": int(_time.time()), "exp": datetime.utcnow() + timedelta(days=30)}, _cli_secret(), algorithm="HS256")
     resp.set_cookie(CLI_COOKIE, tok, max_age=30 * 86400, httponly=True, secure=True, samesite="Lax", path="/")
     return resp
 
@@ -2392,6 +2399,8 @@ def _cli_atual():
     cur.execute("SELECT * FROM clientes_2027 WHERE id=%s AND ativo", (cid,))
     r = cur.fetchone()
     cur.close(); conn.close()
+    if r and int(p.get("iat") or 0) < int(r.get("sessao_desde") or 0):
+        return None   # sessão emitida antes da última troca de senha
     return r
 
 def cliente_required(f):
@@ -2718,6 +2727,175 @@ def c27_logout():
     resp = jsonify({"ok": True})
     resp.delete_cookie(CLI_COOKIE, path="/")
     return resp
+
+# ─── E-MAIL (SMTP) E SENHA ───────────────────────────────────────────────────
+import smtplib as _smtplib
+import hashlib as _hashlib
+import html as _html
+from email.message import EmailMessage as _EmailMessage
+
+def _smtp_cfg():
+    """Variáveis: SMTP_SERVER, SMTP_PORT, SMTP_USER, SMTP_PASS e (opcional) SMTP_FROM = remetente verificado."""
+    srv = os.environ.get("SMTP_SERVER", "").strip()
+    usr = os.environ.get("SMTP_USER", "").strip()
+    pwd = os.environ.get("SMTP_PASS", "")
+    try:
+        porta = int(os.environ.get("SMTP_PORT", "587"))
+    except ValueError:
+        porta = 587
+    if not (srv and usr and pwd):
+        return None
+    de = (os.environ.get("SMTP_FROM", "") or usr).strip()
+    return {"server": srv, "port": porta, "user": usr, "pass": pwd, "from": de}
+
+def _enviar_email(para, assunto, texto, html=None):
+    cfg = _smtp_cfg()
+    if not cfg:
+        print("[e-mail] SMTP não configurado (SMTP_SERVER/SMTP_USER/SMTP_PASS).", flush=True)
+        return False
+    if "@" not in cfg["from"]:
+        print("[e-mail] Defina SMTP_FROM com um remetente válido (ex.: no-reply@leanttro.com).", flush=True)
+        return False
+    msg = _EmailMessage()
+    msg["Subject"] = assunto
+    msg["From"] = f"Leanttro <{cfg['from']}>"
+    msg["To"] = para
+    msg.set_content(texto)
+    if html:
+        msg.add_alternative(html, subtype="html")
+    try:
+        if cfg["port"] == 465:
+            with _smtplib.SMTP_SSL(cfg["server"], 465, timeout=20) as s:
+                s.login(cfg["user"], cfg["pass"]); s.send_message(msg)
+        else:
+            with _smtplib.SMTP(cfg["server"], cfg["port"], timeout=20) as s:
+                s.ehlo(); s.starttls(); s.ehlo(); s.login(cfg["user"], cfg["pass"]); s.send_message(msg)
+        return True
+    except Exception as e:
+        print("[e-mail] falhou:", repr(e), flush=True)
+        return False
+
+def _enviar_async(*a, **kw):
+    threading.Thread(target=_enviar_email, args=a, kwargs=kw, daemon=True).start()
+
+def _email_html(nome, paragrafos, botao=None):
+    esc = _html.escape
+    corpo = "".join(f'<p style="margin:0 0 14px;font-size:16px;line-height:1.5">{esc(p)}</p>' for p in paragrafos)
+    btn = (f'<p style="margin:22px 0"><a href="{esc(botao[1], quote=True)}" style="background:#6518ee;color:#fff;text-decoration:none;'
+           f'font-weight:700;padding:14px 24px;border-radius:12px;display:inline-block">{esc(botao[0])}</a></p>') if botao else ""
+    return (f'<div style="font-family:Arial,Helvetica,sans-serif;color:#160d35;max-width:520px;margin:0 auto;padding:24px">'
+            f'<p style="font-size:20px;font-weight:700;margin:0 0 18px">Olá, {esc(nome)}.</p>{corpo}{btn}'
+            f'<p style="margin:24px 0 0;font-size:13px;color:#70658a">Leanttro · Planejamento 2027</p></div>')
+
+def _validar_senha_nova(senha):
+    if len(senha) < 8:
+        return "A senha precisa ter pelo menos 8 caracteres."
+    if len(senha.encode()) > 72:
+        return "A senha pode ter no máximo 72 caracteres."
+    return None
+
+def _hash_token(t):
+    return _hashlib.sha256(t.encode()).hexdigest()
+
+def _aviso_senha_alterada(cli):
+    _enviar_async(cli["email"], "Sua senha foi alterada | Leanttro",
+                  f"Olá, {cli['nome']}.\n\nA senha da sua conta Leanttro acabou de ser alterada.\n\n"
+                  "Se foi você, não precisa fazer nada. Se não foi, use \"Esqueci minha senha\" na página de login "
+                  "e fale com a gente pelo WhatsApp.\n\nLeanttro",
+                  _email_html(cli["nome"], ["A senha da sua conta Leanttro acabou de ser alterada.",
+                                            "Se foi você, não precisa fazer nada. Se não foi, use \"Esqueci minha senha\" na página de login e fale com a gente pelo WhatsApp."]))
+
+_MSG_ESQUECI = "Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Ele vale por 1 hora. Veja também a caixa de spam."
+
+@app.route("/api/2027/auth/esqueci", methods=["POST"])
+def c27_esqueci():
+    _mig()
+    d = request.get_json(silent=True) or {}
+    if d.get("site_comercial") or d.get("website") or d.get("hp"):
+        return jsonify({"ok": True, "mensagem": _MSG_ESQUECI})
+    email = str(d.get("email") or "").strip().lower()[:160]
+    if not _EMAIL_RX.match(email):
+        return _erro("Confira o e-mail. Exemplo: nome@empresa.com.br", "email")
+    if _bloqueado(("esqueci-ip", request.remote_addr), 10, 3600) or _bloqueado(("esqueci-email", email), 3, 3600):
+        return _erro("Muitas tentativas. Tente novamente mais tarde.", "limite-ip", 429)
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT id, nome, email FROM clientes_2027 WHERE lower(email)=%s AND ativo", (email,))
+    cli = cur.fetchone()
+    if cli:
+        token = secrets.token_urlsafe(32)
+        cur.execute("UPDATE reset_senha_2027 SET usado=TRUE WHERE cliente_id=%s AND NOT usado", (cli["id"],))
+        cur.execute("""INSERT INTO reset_senha_2027 (cliente_id, token_hash, expira)
+                       VALUES (%s,%s,NOW() + INTERVAL '1 hour')""", (cli["id"], _hash_token(token)))
+        conn.commit()
+        link = f"{_base_url()}/2027?redefinir={token}"
+        _enviar_async(cli["email"], "Crie uma nova senha | Leanttro",
+                      f"Olá, {cli['nome']}.\n\nRecebemos um pedido para criar uma nova senha na sua conta Leanttro.\n"
+                      f"Abra o link abaixo (vale por 1 hora e só pode ser usado uma vez):\n\n{link}\n\n"
+                      "Se você não pediu, ignore este e-mail: a sua senha continua a mesma.\n\nLeanttro",
+                      _email_html(cli["nome"], ["Recebemos um pedido para criar uma nova senha na sua conta Leanttro.",
+                                                "O link vale por 1 hora e só pode ser usado uma vez.",
+                                                "Se você não pediu, ignore este e-mail: a sua senha continua a mesma."],
+                                  ("Criar nova senha", link)))
+    cur.close(); conn.close()
+    return jsonify({"ok": True, "mensagem": _MSG_ESQUECI})
+
+@app.route("/api/2027/auth/redefinir", methods=["POST"])
+def c27_redefinir():
+    _mig()
+    d = request.get_json(silent=True) or {}
+    token = str(d.get("token") or "")[:100]
+    senha = str(d.get("senha") or "")
+    if _bloqueado(("redefinir", request.remote_addr), 10, 3600):
+        return _erro("Muitas tentativas. Tente novamente mais tarde.", "limite-ip", 429)
+    erro = _validar_senha_nova(senha)
+    if erro:
+        return _erro(erro, "senha")
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("""UPDATE reset_senha_2027 SET usado=TRUE
+                   WHERE token_hash=%s AND NOT usado AND expira > NOW() RETURNING cliente_id""", (_hash_token(token),))
+    r = cur.fetchone()
+    if not r:
+        conn.rollback(); cur.close(); conn.close()
+        return _erro("Esse link expirou ou já foi usado. Peça um novo link.", "token")
+    novo = bcrypt.hashpw(senha.encode(), bcrypt.gensalt()).decode()
+    cur.execute("""UPDATE clientes_2027 SET senha_hash=%s, sessao_desde=%s WHERE id=%s AND ativo RETURNING *""",
+                (novo, int(_time.time()), r["cliente_id"]))
+    cli = cur.fetchone()
+    if not cli:
+        conn.rollback(); cur.close(); conn.close()
+        return _erro("Esta conta está desativada. Fale com a Leanttro.", "inativa", 403)
+    cur.execute("UPDATE reset_senha_2027 SET usado=TRUE WHERE cliente_id=%s AND NOT usado", (cli["id"],))
+    conn.commit(); cur.close(); conn.close()
+    _aviso_senha_alterada(cli)
+    return _cli_resp(jsonify(_user_pub(cli)), cli["id"])
+
+@app.route("/api/2027/senha", methods=["PUT"])
+@cliente_required
+def c27_trocar_senha():
+    cli = request.cliente
+    d = request.get_json(silent=True) or {}
+    atual = str(d.get("senha_atual") or "")
+    nova = str(d.get("senha_nova") or "")
+    if _bloqueado(("troca-senha", cli["id"]), 6, 900):
+        return _erro("Muitas tentativas. Aguarde alguns minutos e tente de novo.", "limite-ip", 429)
+    try:
+        ok = bcrypt.checkpw(atual.encode()[:72], cli["senha_hash"].encode())
+    except Exception:
+        ok = False
+    if not ok:
+        return _erro("A senha atual não confere.", "senha-atual", 403)
+    erro = _validar_senha_nova(nova)
+    if erro:
+        return _erro(erro, "senha")
+    if nova == atual:
+        return _erro("A nova senha precisa ser diferente da atual.", "senha")
+    novo = bcrypt.hashpw(nova.encode(), bcrypt.gensalt()).decode()
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("UPDATE clientes_2027 SET senha_hash=%s, sessao_desde=%s WHERE id=%s", (novo, int(_time.time()), cli["id"]))
+    cur.execute("UPDATE reset_senha_2027 SET usado=TRUE WHERE cliente_id=%s AND NOT usado", (cli["id"],))
+    conn.commit(); cur.close(); conn.close()
+    _aviso_senha_alterada(cli)
+    return _cli_resp(jsonify({"ok": True}), cli["id"])
 
 @app.route("/api/2027/me", methods=["GET"])
 def c27_me():
