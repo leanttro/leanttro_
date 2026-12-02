@@ -346,7 +346,7 @@ def capturar_lead():
     d = request.get_json(silent=True) or {}
 
     # honeypot: se algum campo escondido vier preenchido, finge sucesso e descarta
-    if d.get("website") or d.get("hp") or d.get("_gotcha"):
+    if d.get("website") or d.get("hp") or d.get("_gotcha") or d.get("site_comercial"):
         return jsonify({"id": 0}), 201
 
     # limite por IP: 5 envios por hora
@@ -367,14 +367,20 @@ def capturar_lead():
 
     email = str(d.get("email") or "").strip()[:160]
     empresa = str(d.get("empresa") or "").strip()[:160]
-    origem = str(d.get("origem") or "site").strip()[:40]
     interesse = str(d.get("interesse") or "").strip()[:160]
+    _mig()
+    at = _attrib(d)
+    dados = _dados_extra(d, at["extra"])
+    consent = d.get("consentimento") is True
 
     conn = get_db(); cur = conn.cursor()
     cur.execute("""
-        INSERT INTO leads (nome, email, telefone, empresa, origem, interesse, status)
-        VALUES (%s,%s,%s,%s,%s,%s,'novo') RETURNING id
-    """, (nome, email, tel, empresa, origem, interesse))
+        INSERT INTO leads (nome, email, telefone, empresa, origem, interesse, status,
+                           pagina, formulario, utm_source, utm_medium, utm_campaign, gclid, consentimento, dados)
+        VALUES (%s,%s,%s,%s,%s,%s,'novo',%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id
+    """, (nome, email, tel, empresa, at["origem"], interesse,
+          at["pagina"], at["formulario"] or "site", at["utm_source"], at["utm_medium"],
+          at["utm_campaign"], at["gclid"], consent, _Json(dados)))
     novo_id = cur.fetchone()["id"]
     conn.commit(); cur.close(); conn.close()
     return jsonify({"id": novo_id}), 201
@@ -382,6 +388,7 @@ def capturar_lead():
 @app.route("/admin/leads", methods=["GET"])
 @token_required
 def listar_leads():
+    _mig()
     status = request.args.get("status")
     conn = get_db(); cur = conn.cursor()
     if status:
@@ -2197,6 +2204,678 @@ def metricas_selecionar():
     tokens[ga_id]['gsc_site']     = gsc_site
     _save_tokens(tokens)
     return jsonify({"success": True})
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PLANEJAMENTO 2027 + ORIGEM DOS LEADS
+# • Migração ADITIVA: só CREATE ... IF NOT EXISTS / ADD COLUMN IF NOT EXISTS.
+#   Nada é apagado, renomeado ou sobrescrito. Roda sozinha ao subir o app.
+# • Todo cadastro do /2027 também vira (ou atualiza) um lead na MESMA tabela `leads`.
+# ═══════════════════════════════════════════════════════════════════════════════
+import psycopg2.errors
+import socket as _socket
+import ipaddress as _ipaddress
+from urllib.parse import urlparse as _urlparse, urljoin as _urljoin
+from psycopg2.extras import Json as _Json
+
+_MIG_STMTS = [
+    # leads: se já existe, não muda nada; se não existir (ambiente novo), cria.
+    """CREATE TABLE IF NOT EXISTS leads (
+        id SERIAL PRIMARY KEY, nome TEXT, email TEXT DEFAULT '', telefone TEXT,
+        empresa TEXT DEFAULT '', origem TEXT DEFAULT 'site', interesse TEXT DEFAULT '',
+        status TEXT DEFAULT 'novo', obs TEXT DEFAULT '', criado_em TIMESTAMP DEFAULT NOW())""",
+    # colunas novas (de onde veio cada dado)
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS obs TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS pagina TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS formulario TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_source TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_medium TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_campaign TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS gclid TEXT DEFAULT ''",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS consentimento BOOLEAN DEFAULT FALSE",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS dados JSONB DEFAULT '{}'::jsonb",
+    "ALTER TABLE leads ADD COLUMN IF NOT EXISTS atualizado_em TIMESTAMP DEFAULT NOW()",
+    # contas do planejamento 2027
+    """CREATE TABLE IF NOT EXISTS clientes_2027 (
+        id SERIAL PRIMARY KEY, lead_id INT, nome TEXT NOT NULL, email TEXT NOT NULL,
+        telefone TEXT DEFAULT '', senha_hash TEXT NOT NULL,
+        analises_limite INT NOT NULL DEFAULT 1, analises_usadas INT NOT NULL DEFAULT 0,
+        ativo BOOLEAN NOT NULL DEFAULT TRUE,
+        rascunho JSONB DEFAULT '{}'::jsonb, rascunho_em TIMESTAMPTZ,
+        ultimo_acesso TIMESTAMPTZ, criado_em TIMESTAMPTZ DEFAULT NOW())""",
+    "CREATE UNIQUE INDEX IF NOT EXISTS clientes_2027_email ON clientes_2027 (lower(email))",
+    """CREATE TABLE IF NOT EXISTS diagnosticos_2027 (
+        id SERIAL PRIMARY KEY, cliente_id INT NOT NULL REFERENCES clientes_2027(id),
+        site TEXT DEFAULT '', host TEXT DEFAULT '', empresa TEXT DEFAULT '', segmento TEXT DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'processing',
+        dados JSONB DEFAULT '{}'::jsonb, analise_ia JSONB DEFAULT '{}'::jsonb,
+        erro TEXT DEFAULT '', saved_at TIMESTAMPTZ,
+        pedido_em TIMESTAMPTZ DEFAULT NOW(), pronto_em TIMESTAMPTZ)""",
+    "CREATE UNIQUE INDEX IF NOT EXISTS diag2027_host_ativo ON diagnosticos_2027 (host) WHERE status IN ('processing','ready')",
+    "CREATE UNIQUE INDEX IF NOT EXISTS diag2027_cliente_ativo ON diagnosticos_2027 (cliente_id) WHERE status IN ('processing','ready')",
+    """CREATE TABLE IF NOT EXISTS avisos_2027 (
+        id SERIAL PRIMARY KEY, titulo TEXT NOT NULL, texto TEXT NOT NULL DEFAULT '',
+        data DATE DEFAULT CURRENT_DATE, ativo BOOLEAN NOT NULL DEFAULT TRUE,
+        criado_em TIMESTAMPTZ DEFAULT NOW())""",
+    # avisos iniciais: só entram se a tabela estiver vazia
+    """INSERT INTO avisos_2027 (titulo, texto, data)
+       SELECT t, x, d::date FROM (VALUES
+         ('Bem-vindo ao seu painel', 'Aqui você pede a análise do seu site e revisa o diagnóstico com calma.', '2026-12-01'),
+         ('Sua análise gratuita', 'Cada conta tem direito a 1 análise. Você pode editar e salvar quantas vezes quiser, sem gastar outra análise.', '2026-12-01'),
+         ('Plano de 90 dias em breve', 'Depois do seu diagnóstico, você poderá montar o plano de ação para os primeiros 90 dias de 2027.', '2026-12-01')
+       ) AS v(t, x, d)
+       WHERE NOT EXISTS (SELECT 1 FROM avisos_2027)""",
+]
+_mig_ok = False
+_mig_lock = threading.Lock()
+
+def _mig():
+    """Idempotente. Se o banco estiver fora no boot, tenta de novo na próxima chamada."""
+    global _mig_ok
+    if _mig_ok:
+        return True
+    with _mig_lock:
+        if _mig_ok:
+            return True
+        conn = None
+        try:
+            conn = get_db(); conn.autocommit = True
+            cur = conn.cursor()
+            cur.execute("SELECT pg_advisory_lock(727027)")   # evita corrida entre workers
+            falhou = False
+            try:
+                for sql in _MIG_STMTS:
+                    try:
+                        cur.execute(sql)
+                    except Exception as e:
+                        falhou = True
+                        print("[migração 2027] erro em:", sql[:70].replace("\n", " "), "->", e, flush=True)
+            finally:
+                cur.execute("SELECT pg_advisory_unlock(727027)")
+            _mig_ok = not falhou
+        except Exception as e:
+            print("[migração 2027] falhou:", e, flush=True)
+        finally:
+            if conn:
+                conn.close()
+    return _mig_ok
+
+try:
+    _mig()
+except Exception as _e:
+    print("[migração 2027] adiada:", _e, flush=True)
+
+# ─── utilidades ──────────────────────────────────────────────────────────────
+_AUTH_HITS = {}
+def _bloqueado(chave, maximo, janela):
+    agora = _time.time()
+    hits = [t for t in _AUTH_HITS.get(chave, []) if agora - t < janela]
+    if len(hits) >= maximo:
+        _AUTH_HITS[chave] = hits
+        return True
+    hits.append(agora); _AUTH_HITS[chave] = hits
+    if len(_AUTH_HITS) > 5000:
+        for k in [k for k, v in _AUTH_HITS.items() if not v or agora - v[-1] > 3600]:
+            _AUTH_HITS.pop(k, None)
+    return False
+
+def _erro(msg, codigo="erro", status=400):
+    return jsonify({"erro": msg, "codigo": codigo}), status
+
+def _limpa(txt, n):
+    return _re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f<>]", "", str(txt or "")).strip()[:n]
+
+def _attrib(d):
+    """Origem do dado: canal, formulário, página e campanha. Tudo opcional e saneado."""
+    gclid = _limpa(d.get("gclid"), 120)
+    utm_source = _limpa(d.get("utm_source"), 100)
+    origem = _limpa(d.get("origem"), 40)
+    if not origem:
+        origem = "google-ads" if gclid else (utm_source.lower()[:40] if utm_source else "site")
+    formulario = _re.sub(r"[^a-z0-9_\-]", "", str(d.get("formulario") or "").lower())[:40]
+    try:
+        pagina = _urlparse(str(d.get("pagina") or "")).path[:300]
+    except Exception:
+        pagina = ""
+    extra = {}
+    for k in ("utm_content", "utm_term", "ref"):
+        v = _limpa(d.get(k), 100)
+        if v:
+            extra[k] = v
+    return {"origem": origem, "formulario": formulario, "pagina": pagina, "gclid": gclid,
+            "utm_source": utm_source, "utm_medium": _limpa(d.get("utm_medium"), 100),
+            "utm_campaign": _limpa(d.get("utm_campaign"), 100), "extra": extra}
+
+def _dados_extra(d, extra):
+    """Dados específicos do formulário (dict simples, até ~4 KB)."""
+    out = dict(extra or {})
+    bruto = d.get("dados")
+    if isinstance(bruto, dict):
+        try:
+            if len(json.dumps(bruto, ensure_ascii=False)) <= 4000:
+                for k, v in bruto.items():
+                    if isinstance(v, (str, int, float, bool)) or v is None:
+                        out[_limpa(k, 40)] = v if not isinstance(v, str) else v[:500]
+        except Exception:
+            pass
+    return out
+
+# ─── contas de cliente (cookie httpOnly; segredo separado do admin) ──────────
+CLI_COOKIE = "l27"
+def _cli_secret():
+    return JWT_SECRET + ":cliente2027"
+
+def _cli_resp(resp, cid):
+    tok = jwt.encode({"cid": cid, "exp": datetime.utcnow() + timedelta(days=30)}, _cli_secret(), algorithm="HS256")
+    resp.set_cookie(CLI_COOKIE, tok, max_age=30 * 86400, httponly=True, secure=True, samesite="Lax", path="/")
+    return resp
+
+def _cli_atual():
+    tok = request.cookies.get(CLI_COOKIE)
+    if not tok:
+        return None
+    try:
+        p = jwt.decode(tok, _cli_secret(), algorithms=["HS256"])
+        cid = int(p.get("cid"))
+    except Exception:
+        return None
+    _mig()
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT * FROM clientes_2027 WHERE id=%s AND ativo", (cid,))
+    r = cur.fetchone()
+    cur.close(); conn.close()
+    return r
+
+def cliente_required(f):
+    @wraps(f)
+    def deco(*a, **kw):
+        r = _cli_atual()
+        if not r:
+            return _erro("Sua sessão expirou. Entre novamente.", "sem-sessao", 401)
+        request.cliente = r
+        return f(*a, **kw)
+    return deco
+
+def _user_pub(r):
+    return {"id": r["id"], "nome": r["nome"], "email": r["email"],
+            "analysesLimit": r["analises_limite"], "analysesUsed": r["analises_usadas"]}
+
+_EMAIL_RX = _re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
+_DUMMY_HASH = bcrypt.hashpw(b"dummy-password", bcrypt.gensalt()).decode()
+
+# ─── lead <-> cliente 2027 ───────────────────────────────────────────────────
+def _lead_registrar_2027(cur, nome, email, tel, consent, at):
+    """Cria o lead (formulario=planejamento-2027) ou atualiza o existente sem perder a origem original."""
+    agora = datetime.utcnow().isoformat() + "Z"
+    inter = {"formulario": "planejamento-2027", "em": agora, "origem": at["origem"],
+             "utm_campaign": at["utm_campaign"], "pagina": at["pagina"]}
+    cur.execute("""SELECT id, dados FROM leads
+                   WHERE telefone = %s OR (COALESCE(email,'') <> '' AND lower(email) = %s)
+                   ORDER BY id LIMIT 1""", (tel, email))
+    row = cur.fetchone()
+    if row:
+        dados = row["dados"] if isinstance(row["dados"], dict) else {}
+        lista = dados.get("interacoes") if isinstance(dados.get("interacoes"), list) else []
+        lista.append(inter)
+        dados["interacoes"] = lista[-20:]
+        dados["planejamento_2027"] = {"conta_criada_em": agora, "diagnostico": "nao_solicitado"}
+        cur.execute("""UPDATE leads SET
+                          email = CASE WHEN COALESCE(email,'') = '' THEN %s ELSE email END,
+                          interesse = CASE WHEN COALESCE(interesse,'') = '' THEN 'Diagnóstico 2027' ELSE interesse END,
+                          consentimento = (COALESCE(consentimento, FALSE) OR %s),
+                          dados = %s, atualizado_em = NOW()
+                       WHERE id = %s""", (email, bool(consent), _Json(dados), row["id"]))
+        return row["id"]
+    dados = dict(at["extra"])
+    dados["interacoes"] = [inter]
+    dados["planejamento_2027"] = {"conta_criada_em": agora, "diagnostico": "nao_solicitado"}
+    cur.execute("""INSERT INTO leads (nome, email, telefone, empresa, origem, interesse, status, pagina, formulario,
+                                      utm_source, utm_medium, utm_campaign, gclid, consentimento, dados)
+                   VALUES (%s,%s,%s,'',%s,'Diagnóstico 2027','novo',%s,'planejamento-2027',%s,%s,%s,%s,%s,%s)
+                   RETURNING id""",
+                (nome, email, tel, at["origem"], at["pagina"], at["utm_source"], at["utm_medium"],
+                 at["utm_campaign"], at["gclid"], bool(consent), _Json(dados)))
+    return cur.fetchone()["id"]
+
+def _lead_merge_2027(cur, lead_id, info, empresa=None):
+    """Acrescenta informações do diagnóstico ao lead (nunca troca nome/telefone/origem)."""
+    if not lead_id:
+        return
+    cur.execute("SELECT dados FROM leads WHERE id = %s", (lead_id,))
+    row = cur.fetchone()
+    if not row:
+        return
+    dados = row["dados"] if isinstance(row["dados"], dict) else {}
+    p27 = dados.get("planejamento_2027") if isinstance(dados.get("planejamento_2027"), dict) else {}
+    p27.update(info)
+    dados["planejamento_2027"] = p27
+    cur.execute("""UPDATE leads SET dados = %s, atualizado_em = NOW(),
+                      empresa = CASE WHEN COALESCE(empresa,'') = '' AND %s <> '' THEN %s ELSE empresa END
+                   WHERE id = %s""", (_Json(dados), empresa or "", empresa or "", lead_id))
+
+# ─── leitura segura de site público (usada pelo diagnóstico) ─────────────────
+class _ErroAnalise(Exception):
+    pass
+
+def _dns_publico(host):
+    if not host or host == "localhost" or host.endswith(".localhost"):
+        raise _ErroAnalise("Esse endereço não parece ser um site público.")
+    try:
+        infos = _socket.getaddrinfo(host, None)
+    except _socket.gaierror:
+        raise _ErroAnalise("Não foi possível localizar esse domínio. Confira o endereço do site.")
+    for info in infos:
+        if not _ipaddress.ip_address(info[4][0]).is_global:
+            raise _ErroAnalise("Esse endereço não parece ser um site público.")
+
+def _norm_site(raw):
+    s = str(raw or "").strip()
+    if not s:
+        raise _ErroAnalise("Informe o endereço do seu site.")
+    if not _re.match(r"^https?://", s, _re.I):
+        s = "https://" + s
+    try:
+        p = _urlparse(s); host = (p.hostname or "").lower()
+        host = host[4:] if host.startswith("www.") else host
+        porta = p.port
+    except Exception:
+        raise _ErroAnalise("Esse endereço parece incompleto. Exemplo: minhaempresa.com.br")
+    if not _re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", host) or porta not in (None, 80, 443):
+        raise _ErroAnalise("Esse endereço parece incompleto. Exemplo: minhaempresa.com.br")
+    return s[:300], host
+
+_SOCIAL_RX = _re.compile(r"""https?://(?:www\.)?(?:instagram\.com|facebook\.com|linkedin\.com|youtube\.com|tiktok\.com|wa\.me|api\.whatsapp\.com|x\.com|twitter\.com)/[^\s"'<>]+""", _re.I)
+
+def _buscar_pagina_publica(url, max_bytes=350000):
+    """Segue redirecionamentos revalidando cada destino (evita SSRF para rede interna)."""
+    atual = url
+    for _ in range(5):
+        p = _urlparse(atual)
+        if p.scheme not in ("http", "https") or p.port not in (None, 80, 443):
+            raise _ErroAnalise("Não conseguimos abrir esse endereço.")
+        _dns_publico((p.hostname or "").lower())
+        r = req_ext.get(atual, headers={"User-Agent": "Mozilla/5.0 (compatible; LeanttroDiagnostico/1.0)",
+                                        "Accept": "text/html,application/xhtml+xml"},
+                        timeout=(5, 10), stream=True, allow_redirects=False)
+        if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("Location"):
+            atual = _urljoin(atual, r.headers["Location"]); r.close(); continue
+        if r.status_code >= 400:
+            r.close(); raise _ErroAnalise("O site respondeu com erro e não pôde ser lido agora.")
+        if "html" not in (r.headers.get("Content-Type", "").lower()):
+            r.close(); raise _ErroAnalise("O endereço não retornou uma página de site.")
+        buf = b""
+        for chunk in r.iter_content(16384):
+            buf += chunk
+            if len(buf) >= max_bytes:
+                break
+        r.close()
+        raw = buf.decode(r.encoding or "utf-8", errors="ignore")
+        titulo = _re.search(r"<title[^>]*>(.*?)</title>", raw, _re.I | _re.S)
+        desc = _re.search(r'<meta[^>]+(?:name|property)=["\'](?:description|og:description)["\'][^>]+content=["\'](.*?)["\']', raw, _re.I | _re.S)
+        texto = _re.sub(r"(?is)<(script|style|noscript|svg).*?>.*?</\1>", " ", raw)
+        texto = _re.sub(r"(?is)<[^>]+>", " ", texto)
+        texto = _re.sub(r"&nbsp;|&#160;", " ", texto).replace("&amp;", "&")
+        texto = _re.sub(r"\s+", " ", texto).strip()
+        links = []
+        for m in _SOCIAL_RX.findall(raw):
+            m = m.rstrip("\\/.,;)")
+            if m not in links:
+                links.append(m)
+        if len(texto) < 80 and not titulo:
+            raise _ErroAnalise("O site não mostrou conteúdo legível para a leitura automática.")
+        return {"url": atual, "titulo": _re.sub(r"<[^>]+>", "", titulo.group(1)).strip()[:240] if titulo else "",
+                "descricao": desc.group(1).strip()[:500] if desc else "", "texto": texto[:12000], "links": links[:8]}
+    raise _ErroAnalise("O site redireciona demais e não pôde ser lido.")
+
+def _analisar_ia(empresa, segmento, host, pag):
+    sistema = ("Você é consultor de presença digital. Responda em português do Brasil, somente JSON válido. "
+               "Use APENAS o que está no conteúdo público fornecido. Não invente serviços, preços, números, clientes, "
+               "endereços ou redes sociais. Quando algo não aparecer, escreva 'Não identificado no site'.")
+    ultimo = None
+    for limite in (3600, 1800):
+        contexto = {"empresa_informada": empresa, "segmento_informado": segmento, "dominio": host,
+                    "titulo": pag["titulo"], "descricao": pag["descricao"], "links_encontrados": pag["links"],
+                    "texto_do_site": pag["texto"][:limite]}
+        prompt = ('Retorne JSON com exatamente estas chaves, cada uma com texto curto (2 a 4 frases ou itens): '
+                  '{"segmento":"","publico":"","servicos":"","presenca":""}. '
+                  '"segmento": área de atuação. "publico": para quem a empresa parece vender. '
+                  '"servicos": serviços/produtos que aparecem no site, um por linha começando com "- ". '
+                  '"presenca": redes e canais encontrados (use só os links fornecidos). '
+                  'Dados:\n' + json.dumps(contexto, ensure_ascii=False))
+        r = req_ext.post("https://api.groq.com/openai/v1/chat/completions",
+                         headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
+                         json={"model": "llama-3.3-70b-versatile", "temperature": 0.3, "max_tokens": 900,
+                               "response_format": {"type": "json_object"},
+                               "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": prompt}]},
+                         timeout=45)
+        if r.status_code in (413, 429) or (r.status_code >= 400 and "tokens" in r.text.lower()):
+            ultimo = r.text[:200]; continue
+        r.raise_for_status()
+        j = json.loads(r.json()["choices"][0]["message"]["content"])
+        out = {}
+        for k in ("segmento", "publico", "servicos", "presenca"):
+            v = j.get(k, "")
+            if isinstance(v, list):
+                v = "\n".join("- " + str(x) for x in v)
+            out[k] = str(v or "").strip()[:900]
+        if not any(out.values()):
+            raise RuntimeError("A IA não devolveu conteúdo.")
+        return out, j
+    raise RuntimeError("Limite da IA atingido: " + str(ultimo))
+
+def _falhar_analise(diag_id, mensagem):
+    """Marca como erro e DEVOLVE a análise ao cliente (não apaga o registro)."""
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("UPDATE diagnosticos_2027 SET status='erro', erro=%s WHERE id=%s AND status='processing' RETURNING cliente_id",
+                (mensagem[:300], diag_id))
+    r = cur.fetchone()
+    if r:
+        cur.execute("UPDATE clientes_2027 SET analises_usadas = GREATEST(analises_usadas - 1, 0) WHERE id=%s", (r["cliente_id"],))
+    conn.commit(); cur.close(); conn.close()
+
+def _rodar_analise(diag_id, cliente_id, lead_id, url, host, empresa, segmento):
+    try:
+        pag = _buscar_pagina_publica(url)
+        dados, bruto = _analisar_ia(empresa, segmento, host, pag)
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("""UPDATE diagnosticos_2027 SET status='ready', dados=%s, analise_ia=%s, pronto_em=NOW()
+                       WHERE id=%s AND status='processing'""", (_Json(dados), _Json({"ia": bruto, "links": pag["links"]}), diag_id))
+        if cur.rowcount:
+            _lead_merge_2027(cur, lead_id, {"diagnostico": "pronto", "site": url, "segmento": segmento})
+        conn.commit(); cur.close(); conn.close()
+    except _ErroAnalise as e:
+        _falhar_analise(diag_id, f"{e} Sua análise não foi gasta.")
+    except Exception as e:
+        print("[diagnóstico 2027] erro:", repr(e), flush=True)
+        _falhar_analise(diag_id, "Não conseguimos concluir a análise agora. Sua análise não foi gasta; tente novamente em alguns minutos.")
+
+# ─── PÁGINA ──────────────────────────────────────────────────────────────────
+@app.route("/2027")
+def pagina_2027():
+    with open(os.path.join(BASE_DIR, "templates", "leanttro-2027.html"), encoding="utf-8") as f:
+        html = f.read()
+    return Response(html, mimetype="text/html", headers={"Cache-Control": "no-cache"})
+
+# ─── API DO CLIENTE (/api/2027/...) ──────────────────────────────────────────
+@app.route("/api/2027/auth/signup", methods=["POST"])
+def c27_signup():
+    _mig()
+    d = request.get_json(silent=True) or {}
+    if d.get("site_comercial") or d.get("website") or d.get("hp"):
+        return _erro("Não foi possível criar a conta.", "bot", 400)
+    if _bloqueado(("signup", request.remote_addr), 8, 3600):
+        return _erro("Muitas tentativas. Tente novamente mais tarde.", "limite-ip", 429)
+    nome = _limpa(d.get("nome"), 120)
+    email = str(d.get("email") or "").strip().lower()[:160]
+    senha = str(d.get("senha") or "")
+    if len(_re.findall(r"[A-Za-zÀ-ÿ]", nome)) < 2:
+        return _erro("Informe seu nome.", "nome")
+    if not _EMAIL_RX.match(email):
+        return _erro("Confira o e-mail. Exemplo: nome@empresa.com.br", "email")
+    tel = _tel_valido(str(d.get("telefone") or ""))
+    if not tel:
+        return _erro("Informe um WhatsApp válido com DDD.", "telefone")
+    if len(senha) < 8:
+        return _erro("A senha precisa ter pelo menos 8 caracteres.", "senha")
+    if len(senha.encode()) > 72:
+        return _erro("A senha pode ter no máximo 72 caracteres.", "senha")
+    at = _attrib(d)
+    at["formulario"] = "planejamento-2027"
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT 1 FROM clientes_2027 WHERE lower(email)=%s", (email,))
+        if cur.fetchone():
+            return _erro('Já existe uma conta com esse e-mail. Use a aba "Já tenho conta".', "email-existe", 409)
+        lead_id = _lead_registrar_2027(cur, nome, email, tel, d.get("consentimento") is True, at)
+        senha_hash = bcrypt.hashpw(senha.encode(), bcrypt.gensalt()).decode()
+        cur.execute("""INSERT INTO clientes_2027 (lead_id, nome, email, telefone, senha_hash)
+                       VALUES (%s,%s,%s,%s,%s) RETURNING *""", (lead_id, nome, email, tel, senha_hash))
+        cli = cur.fetchone()
+        conn.commit()
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback()
+        return _erro('Já existe uma conta com esse e-mail. Use a aba "Já tenho conta".', "email-existe", 409)
+    finally:
+        cur.close(); conn.close()
+    return _cli_resp(jsonify(_user_pub(cli)), cli["id"]), 201
+
+@app.route("/api/2027/auth/login", methods=["POST"])
+def c27_login():
+    _mig()
+    d = request.get_json(silent=True) or {}
+    email = str(d.get("email") or "").strip().lower()[:160]
+    senha = str(d.get("senha") or "")
+    if _bloqueado(("login", request.remote_addr, email), 8, 900):
+        return _erro("Muitas tentativas. Aguarde alguns minutos e tente de novo.", "limite-ip", 429)
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT * FROM clientes_2027 WHERE lower(email)=%s", (email,))
+    cli = cur.fetchone()
+    hash_ = (cli["senha_hash"] if cli else _DUMMY_HASH).encode()
+    try:
+        ok = bcrypt.checkpw(senha.encode()[:72], hash_)
+    except Exception:
+        ok = False
+    if not cli or not ok:
+        cur.close(); conn.close()
+        return _erro("E-mail ou senha incorretos. Confira e tente de novo.", "login", 401)
+    if not cli["ativo"]:
+        cur.close(); conn.close()
+        return _erro("Esta conta está desativada. Fale com a Leanttro.", "inativa", 403)
+    cur.execute("UPDATE clientes_2027 SET ultimo_acesso=NOW() WHERE id=%s", (cli["id"],))
+    conn.commit(); cur.close(); conn.close()
+    return _cli_resp(jsonify(_user_pub(cli)), cli["id"])
+
+@app.route("/api/2027/auth/logout", methods=["POST"])
+def c27_logout():
+    resp = jsonify({"ok": True})
+    resp.delete_cookie(CLI_COOKIE, path="/")
+    return resp
+
+@app.route("/api/2027/me", methods=["GET"])
+def c27_me():
+    r = _cli_atual()
+    return jsonify(_user_pub(r) if r else None)
+
+def _diag_json(d, cli):
+    iso = lambda x: x.isoformat() if x else None
+    return {"status": d["status"], "site": d["site"], "host": d["host"], "empresa": d["empresa"],
+            "segmento": d["segmento"], "requestedAt": iso(d["pedido_em"]), "readyAt": iso(d["pronto_em"]),
+            "dados": d["dados"] or {}, "savedAt": iso(d["saved_at"]), "erro": ""}
+
+@app.route("/api/2027/diagnostico", methods=["GET"])
+@cliente_required
+def c27_diagnostico():
+    cli = request.cliente
+    conn = get_db(); cur = conn.cursor()
+    # análise presa (servidor reiniciou no meio): devolve a análise ao cliente
+    cur.execute("""UPDATE diagnosticos_2027 SET status='erro',
+                      erro='A análise demorou mais do que o esperado. Sua análise não foi gasta; tente novamente.'
+                   WHERE cliente_id=%s AND status='processing' AND pedido_em < NOW() - INTERVAL '10 minutes'
+                   RETURNING id""", (cli["id"],))
+    if cur.fetchone():
+        cur.execute("UPDATE clientes_2027 SET analises_usadas = GREATEST(analises_usadas - 1, 0) WHERE id=%s", (cli["id"],))
+    conn.commit()
+    cur.execute("SELECT * FROM diagnosticos_2027 WHERE cliente_id=%s AND status IN ('processing','ready')", (cli["id"],))
+    d = cur.fetchone()
+    if d:
+        out = _diag_json(d, cli)
+    else:
+        cur.execute("""SELECT erro FROM diagnosticos_2027 WHERE cliente_id=%s AND status='erro'
+                       AND pedido_em > NOW() - INTERVAL '24 hours' ORDER BY id DESC LIMIT 1""", (cli["id"],))
+        e = cur.fetchone()
+        cur.execute("SELECT rascunho, rascunho_em FROM clientes_2027 WHERE id=%s", (cli["id"],))
+        c = cur.fetchone()
+        out = {"status": "none", "dados": (c["rascunho"] or {}), "savedAt": c["rascunho_em"].isoformat() if c["rascunho_em"] else None,
+               "erro": e["erro"] if e else ""}
+    cur.close(); conn.close()
+    return jsonify(out)
+
+@app.route("/api/2027/analises", methods=["POST"])
+@cliente_required
+def c27_analises():
+    cli = request.cliente
+    d = request.get_json(silent=True) or {}
+    empresa = _limpa(d.get("empresa"), 160)
+    segmento = _limpa(d.get("segmento"), 160)
+    if not empresa:
+        return _erro("Informe o nome da sua empresa.", "empresa")
+    if not segmento:
+        return _erro("Informe o segmento da sua empresa.", "segmento")
+    try:
+        url, host = _norm_site(d.get("site"))
+        _dns_publico(host)
+    except _ErroAnalise as e:
+        return _erro(str(e), "site-invalido")
+    if _bloqueado(("analise", cli["id"]), 6, 3600):
+        return _erro("Muitas tentativas. Tente novamente mais tarde.", "limite-ip", 429)
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT 1 FROM diagnosticos_2027 WHERE cliente_id=%s AND status IN ('processing','ready')", (cli["id"],))
+        if cur.fetchone():
+            return _erro('Você já solicitou sua análise. Veja o resultado em "Meu diagnóstico".', "ja-solicitou", 409)
+        cur.execute("SELECT 1 FROM diagnosticos_2027 WHERE host=%s AND status IN ('processing','ready')", (host,))
+        if cur.fetchone():
+            return _erro("Esse site já foi analisado. Cada site pode ter só uma análise. Se acha que é um engano, fale com a Leanttro.", "site-duplicado", 409)
+        cur.execute("""UPDATE clientes_2027 SET analises_usadas = analises_usadas + 1
+                       WHERE id=%s AND analises_usadas < analises_limite RETURNING id""", (cli["id"],))
+        if not cur.fetchone():
+            return _erro("Você já usou todas as análises disponíveis na sua conta.", "limite", 403)
+        cur.execute("""INSERT INTO diagnosticos_2027 (cliente_id, site, host, empresa, segmento, status)
+                       VALUES (%s,%s,%s,%s,%s,'processing') RETURNING id""", (cli["id"], url, host, empresa, segmento))
+        diag_id = cur.fetchone()["id"]
+        _lead_merge_2027(cur, cli["lead_id"], {"diagnostico": "processando", "site": url, "segmento": segmento,
+                                               "pedido_em": datetime.utcnow().isoformat() + "Z"}, empresa)
+        conn.commit()
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback()
+        return _erro("Esse site já foi analisado ou você já solicitou sua análise.", "site-duplicado", 409)
+    finally:
+        cur.close(); conn.close()
+    threading.Thread(target=_rodar_analise, args=(diag_id, cli["id"], cli["lead_id"], url, host, empresa, segmento), daemon=True).start()
+    return jsonify({"status": "processing"}), 201
+
+_CAMPOS_DIAG = ("site", "empresa", "segmento", "publico", "servicos", "presenca",
+                "faturamento", "precos", "margem", "crescimento")
+
+@app.route("/api/2027/diagnostico/rascunho", methods=["PUT"])
+@cliente_required
+def c27_rascunho():
+    cli = request.cliente
+    d = (request.get_json(silent=True) or {}).get("dados")
+    if not isinstance(d, dict):
+        return _erro("Dados inválidos.", "dados")
+    novo = {k: str(d.get(k) or "")[:4000] for k in _CAMPOS_DIAG if k in d}
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT id, dados FROM diagnosticos_2027 WHERE cliente_id=%s AND status='ready'", (cli["id"],))
+    pronto = cur.fetchone()
+    if pronto:
+        atual = pronto["dados"] if isinstance(pronto["dados"], dict) else {}
+        atual.update({k: v for k, v in novo.items() if k not in ("site", "empresa")})
+        cur.execute("UPDATE diagnosticos_2027 SET dados=%s, saved_at=NOW() WHERE id=%s RETURNING saved_at", (_Json(atual), pronto["id"]))
+    else:
+        cur.execute("UPDATE clientes_2027 SET rascunho=%s, rascunho_em=NOW() WHERE id=%s RETURNING rascunho_em AS saved_at", (_Json(novo), cli["id"]))
+    r = cur.fetchone()
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({"savedAt": r["saved_at"].isoformat()})
+
+@app.route("/api/2027/avisos", methods=["GET"])
+def c27_avisos():
+    _mig()
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT id, titulo, texto, data FROM avisos_2027 WHERE ativo ORDER BY data DESC, id DESC LIMIT 20")
+    rows = cur.fetchall()
+    cur.close(); conn.close()
+    return jsonify([{"id": "n%s" % r["id"], "titulo": r["titulo"], "texto": r["texto"],
+                     "data": r["data"].isoformat() if r["data"] else ""} for r in rows])
+
+# ─── ADMIN: clientes 2027 e avisos (sem rotas de exclusão; use "ativo") ──────
+@app.route("/admin/clientes2027", methods=["GET"])
+@token_required
+def admin_c27_lista():
+    _mig()
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("""SELECT c.id, c.lead_id, c.nome, c.email, c.telefone, c.analises_limite, c.analises_usadas, c.ativo,
+                          c.ultimo_acesso, c.criado_em,
+                          l.origem, l.formulario, l.utm_campaign,
+                          d.status AS diag_status, d.site, d.empresa, d.segmento, d.pronto_em
+                   FROM clientes_2027 c
+                   LEFT JOIN leads l ON l.id = c.lead_id
+                   LEFT JOIN LATERAL (SELECT * FROM diagnosticos_2027 WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1) d ON TRUE
+                   ORDER BY c.id DESC""")
+    rows = cur.fetchall()
+    cur.close(); conn.close()
+    return jsonify(list(rows))
+
+@app.route("/admin/clientes2027/<int:cid>", methods=["GET"])
+@token_required
+def admin_c27_detalhe(cid):
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("""SELECT id, lead_id, nome, email, telefone, analises_limite, analises_usadas, ativo,
+                          rascunho, rascunho_em, ultimo_acesso, criado_em FROM clientes_2027 WHERE id=%s""", (cid,))
+    c = cur.fetchone()
+    if not c:
+        cur.close(); conn.close()
+        return _erro("Cliente não encontrado.", "nao-encontrado", 404)
+    cur.execute("""SELECT id, site, host, empresa, segmento, status, dados, erro, pedido_em, pronto_em, saved_at
+                   FROM diagnosticos_2027 WHERE cliente_id=%s ORDER BY id DESC""", (cid,))
+    diags = cur.fetchall()
+    cur.close(); conn.close()
+    return jsonify({"cliente": c, "diagnosticos": list(diags)})
+
+@app.route("/admin/clientes2027/<int:cid>", methods=["PUT"])
+@token_required
+def admin_c27_editar(cid):
+    d = request.get_json(silent=True) or {}
+    try:
+        limite = max(0, min(100, int(d.get("analises_limite"))))
+    except Exception:
+        return _erro("Limite inválido.", "limite")
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("UPDATE clientes_2027 SET analises_limite=%s, ativo=%s WHERE id=%s",
+                (limite, bool(d.get("ativo", True)), cid))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({"ok": True})
+
+@app.route("/admin/avisos2027", methods=["GET"])
+@token_required
+def admin_av27_lista():
+    _mig()
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("SELECT * FROM avisos_2027 ORDER BY data DESC, id DESC")
+    rows = cur.fetchall()
+    cur.close(); conn.close()
+    return jsonify(list(rows))
+
+def _aviso_campos(d):
+    titulo = _limpa(d.get("titulo"), 120); texto = _limpa(d.get("texto"), 600)
+    try:
+        data = _dt.date.fromisoformat(str(d.get("data") or "")[:10])
+    except Exception:
+        data = _dt.date.today()
+    return titulo, texto, data, bool(d.get("ativo", True))
+
+@app.route("/admin/avisos2027", methods=["POST"])
+@token_required
+def admin_av27_criar():
+    titulo, texto, data, ativo = _aviso_campos(request.get_json(silent=True) or {})
+    if not titulo:
+        return _erro("Informe o título.", "titulo")
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("INSERT INTO avisos_2027 (titulo, texto, data, ativo) VALUES (%s,%s,%s,%s) RETURNING id", (titulo, texto, data, ativo))
+    novo = cur.fetchone()["id"]
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({"id": novo}), 201
+
+@app.route("/admin/avisos2027/<int:aid>", methods=["PUT"])
+@token_required
+def admin_av27_editar(aid):
+    titulo, texto, data, ativo = _aviso_campos(request.get_json(silent=True) or {})
+    if not titulo:
+        return _erro("Informe o título.", "titulo")
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("UPDATE avisos_2027 SET titulo=%s, texto=%s, data=%s, ativo=%s WHERE id=%s", (titulo, texto, data, ativo, aid))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({"ok": True})
+
 
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true")
