@@ -2267,6 +2267,12 @@ _MIG_STMTS = [
          ('Plano de 90 dias em breve', 'Depois do seu diagnóstico, você poderá montar o plano de ação para os primeiros 90 dias de 2027.', '2026-12-01')
        ) AS v(t, x, d)
        WHERE NOT EXISTS (SELECT 1 FROM avisos_2027)""",
+    # plano de 90 dias: matrizes (post-its) + quadro kanban, um por cliente
+    """CREATE TABLE IF NOT EXISTS planos_2027 (
+        id SERIAL PRIMARY KEY, cliente_id INT NOT NULL UNIQUE REFERENCES clientes_2027(id),
+        status TEXT NOT NULL DEFAULT 'processing',
+        dados JSONB DEFAULT '{}'::jsonb, erro TEXT DEFAULT '',
+        saved_at TIMESTAMPTZ, pedido_em TIMESTAMPTZ DEFAULT NOW(), pronto_em TIMESTAMPTZ)""",
 ]
 _mig_ok = False
 _mig_lock = threading.Lock()
@@ -2488,6 +2494,42 @@ def _norm_site(raw):
 
 _SOCIAL_RX = _re.compile(r"""https?://(?:www\.)?(?:instagram\.com|facebook\.com|linkedin\.com|youtube\.com|tiktok\.com|wa\.me|api\.whatsapp\.com|x\.com|twitter\.com)/[^\s"'<>]+""", _re.I)
 
+_REDE_NOME = {"instagram.com": "Instagram", "facebook.com": "Facebook", "linkedin.com": "LinkedIn",
+              "youtube.com": "YouTube", "tiktok.com": "TikTok", "wa.me": "WhatsApp",
+              "api.whatsapp.com": "WhatsApp", "x.com": "X (Twitter)", "twitter.com": "X (Twitter)"}
+
+def _limpar_link_social(m):
+    """Tira o texto pré-preenchido do WhatsApp, parâmetros de rastreio e links de compartilhar."""
+    m = m.rstrip("\\/.,;)").replace("&amp;", "&")
+    p = _urlparse(m)
+    host = (p.hostname or "").lower().removeprefix("www.")
+    if host not in _REDE_NOME:
+        return None
+    caminho = p.path.rstrip("/")
+    if any(x in caminho.lower() for x in ("sharer", "/intent/", "/share", "/dialog")):
+        return None
+    if host in ("wa.me", "api.whatsapp.com"):
+        if host == "api.whatsapp.com":
+            num = _re.search(r"phone=(\d+)", p.query or "")
+            if not num:
+                return None
+            return "https://wa.me/" + num.group(1)
+        return "https://wa.me" + caminho
+    if not caminho:
+        return None
+    return f"https://{host}{caminho}"
+
+def _formatar_presenca(links):
+    linhas, vistos = [], set()
+    for l in links:
+        host = (_urlparse(l).hostname or "").lower().removeprefix("www.")
+        chave = (_REDE_NOME.get(host, host), l.lower())
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        linhas.append(f"- {_REDE_NOME.get(host, host)}: {l}")
+    return "\n".join(linhas)
+
 def _buscar_pagina_publica(url, max_bytes=350000):
     """Segue redirecionamentos revalidando cada destino (evita SSRF para rede interna)."""
     atual = url
@@ -2520,8 +2562,8 @@ def _buscar_pagina_publica(url, max_bytes=350000):
         texto = _re.sub(r"\s+", " ", texto).strip()
         links = []
         for m in _SOCIAL_RX.findall(raw):
-            m = m.rstrip("\\/.,;)")
-            if m not in links:
+            m = _limpar_link_social(m)
+            if m and m not in links:
                 links.append(m)
         if len(texto) < 80 and not titulo:
             raise _ErroAnalise("O site não mostrou conteúdo legível para a leitura automática.")
@@ -2562,6 +2604,8 @@ def _analisar_ia(empresa, segmento, host, pag):
             if isinstance(v, list):
                 v = "\n".join("- " + str(x) for x in v)
             out[k] = str(v or "").strip()[:900]
+        if pag["links"]:   # redes/canais vêm direto do site, sem depender da IA (evita texto repetido ou inventado)
+            out["presenca"] = _formatar_presenca(pag["links"])[:900]
         if not any(out.values()):
             raise RuntimeError("A IA não devolveu conteúdo.")
         return out, j
@@ -2780,6 +2824,179 @@ def c27_rascunho():
         cur.execute("UPDATE clientes_2027 SET rascunho=%s, rascunho_em=NOW() WHERE id=%s RETURNING rascunho_em AS saved_at", (_Json(novo), cli["id"]))
     r = cur.fetchone()
     conn.commit(); cur.close(); conn.close()
+    return jsonify({"savedAt": r["saved_at"].isoformat()})
+
+# ─── PLANO DE 90 DIAS (matrizes em post-its + kanban) ────────────────────────
+import secrets as _secrets
+
+_PLANO_BLOCOS = {
+    "swot":   ("forcas", "fraquezas", "oportunidades", "ameacas"),
+    "bcg":    ("estrela", "vaca", "interrogacao", "abacaxi"),
+    "canvas": ("segmentos", "proposta", "canais", "relacionamento", "receitas",
+               "recursos", "atividades", "parcerias", "custos"),
+    "p7":     ("produto", "preco", "praca", "promocao", "pessoas", "processos", "evidencia"),
+}
+_PLANO_COLUNAS = ("fazer", "andando", "feito")
+_PLANO_MAX_NOTAS, _PLANO_MAX_CARTOES = 12, 40
+
+def _plano_id(v=None):
+    v = str(v or "")
+    return v if _re.fullmatch(r"[A-Za-z0-9]{3,16}", v) else _secrets.token_hex(4)
+
+def _plano_limpar(d):
+    """Aceita notas como texto (vindo da IA) ou {id,t} (vindo da tela). Só guarda o que a tela entende."""
+    d = d if isinstance(d, dict) else {}
+    q_in = d.get("quadros") if isinstance(d.get("quadros"), dict) else {}
+    quadros, vistos = {}, set()
+    def novo_id(v):
+        i = _plano_id(v)
+        while i in vistos:
+            i = _secrets.token_hex(4)
+        vistos.add(i)
+        return i
+    for m, blocos in _PLANO_BLOCOS.items():
+        m_in = q_in.get(m) if isinstance(q_in.get(m), dict) else {}
+        quadros[m] = {}
+        for b in blocos:
+            notas = []
+            for n in (m_in.get(b) if isinstance(m_in.get(b), list) else [])[:_PLANO_MAX_NOTAS]:
+                t = _limpa(n.get("t") if isinstance(n, dict) else n, 300)
+                if t:
+                    notas.append({"id": novo_id(n.get("id") if isinstance(n, dict) else None), "t": t})
+            quadros[m][b] = notas
+    cartoes = []
+    c_in = d.get("cartoes") if isinstance(d.get("cartoes"), list) else []
+    for c in c_in[:_PLANO_MAX_CARTOES]:
+        if not isinstance(c, dict):
+            continue
+        t = _limpa(c.get("t"), 200)
+        if not t:
+            continue
+        try:
+            mes = int(c.get("mes"))
+        except (TypeError, ValueError):
+            mes = 1
+        col = c.get("col") if c.get("col") in _PLANO_COLUNAS else "fazer"
+        cartoes.append({"id": novo_id(c.get("id")), "t": t, "mes": min(max(mes, 1), 3), "col": col})
+    return {"quadros": quadros, "cartoes": cartoes}
+
+def _plano_ia(empresa, segmento, site, dados):
+    sistema = ("Você é consultor de planejamento para pequenas empresas brasileiras. Responda em português do Brasil, "
+               "somente JSON válido. Use APENAS as informações fornecidas sobre a empresa. Não invente números, clientes, "
+               "preços, concorrentes ou serviços. Quando faltar informação para um item, escreva uma nota curta começando "
+               "com 'Preencher:' dizendo o que a pessoa deve completar. Frases curtas, simples, sem jargão.")
+    def montar(n):
+        ctx = {"empresa": empresa, "segmento": segmento, "site": site,
+               **{k: str(dados.get(k) or "")[:n] for k in ("publico", "servicos", "presenca", "faturamento", "precos", "margem", "crescimento")}}
+        return json.dumps(ctx, ensure_ascii=False)
+    base = ('Monte matrizes de planejamento preenchidas e um plano de ação de 90 dias. Retorne JSON com exatamente esta forma: '
+              '{"swot":{"forcas":[],"fraquezas":[],"oportunidades":[],"ameacas":[]},'
+              '"bcg":{"estrela":[],"vaca":[],"interrogacao":[],"abacaxi":[]},'
+              '"canvas":{"segmentos":[],"proposta":[],"canais":[],"relacionamento":[],"receitas":[],"recursos":[],"atividades":[],"parcerias":[],"custos":[]},'
+              '"p7":{"produto":[],"preco":[],"praca":[],"promocao":[],"pessoas":[],"processos":[],"evidencia":[]},'
+              '"acoes":[{"t":"","mes":1}]}. '
+              'Cada bloco tem 2 a 4 notas, cada nota com no máximo 110 caracteres. '
+              'No BCG, cada nota é um serviço ou produto da empresa com o motivo em poucas palavras, usando faturamento, margem e crescimento informados; '
+              'se não der para classificar, escreva "Preencher: ...". '
+              '"acoes": de 9 a 12 ações concretas, começando por verbo, ligadas às fraquezas e oportunidades, '
+              'com 3 a 4 ações em cada mês (mes = 1, 2 ou 3); o mês 1 traz as vitórias mais rápidas. '
+              'Dados da empresa:\n')
+    ultimo = None
+    for limite in (900, 400):
+        r = req_ext.post("https://api.groq.com/openai/v1/chat/completions",
+                         headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
+                         json={"model": GROQ_MODEL, "reasoning_effort": "low", "temperature": 0.4, "max_tokens": 4000,
+                               "response_format": {"type": "json_object"},
+                               "messages": [{"role": "system", "content": sistema},
+                                            {"role": "user", "content": base + montar(limite)}]},
+                         timeout=60)
+        if r.status_code in (413, 429) or (r.status_code >= 400 and "tokens" in r.text.lower()):
+            ultimo = r.text[:200]; continue
+        if r.status_code >= 400:
+            print("[plano 2027] Groq", r.status_code, r.text[:300], flush=True)
+        r.raise_for_status()
+        j = json.loads(r.json()["choices"][0]["message"]["content"])
+        acoes = j.get("acoes") if isinstance(j.get("acoes"), list) else []
+        bruto = {"quadros": {m: j.get(m) for m in _PLANO_BLOCOS},
+                 "cartoes": [{"t": (a.get("t") if isinstance(a, dict) else a), "mes": (a.get("mes") if isinstance(a, dict) else 1),
+                              "col": "fazer"} for a in acoes]}
+        out = _plano_limpar(bruto)
+        if not out["cartoes"] and not any(n for m in out["quadros"].values() for n in m.values()):
+            raise RuntimeError("A IA não devolveu conteúdo.")
+        return out
+    raise RuntimeError("Limite da IA atingido: " + str(ultimo))
+
+def _rodar_plano(plano_id, empresa, segmento, site, dados):
+    try:
+        out = _plano_ia(empresa, segmento, site, dados)
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("""UPDATE planos_2027 SET status='ready', dados=%s, pronto_em=NOW()
+                       WHERE id=%s AND status='processing'""", (_Json(out), plano_id))
+        conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print("[plano 2027] erro:", repr(e), flush=True)
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("UPDATE planos_2027 SET status='erro', erro=%s WHERE id=%s AND status='processing'",
+                    ("Não conseguimos montar o plano agora. Tente de novo em alguns minutos.", plano_id))
+        conn.commit(); cur.close(); conn.close()
+
+@app.route("/api/2027/plano", methods=["GET"])
+@cliente_required
+def c27_plano():
+    cli = request.cliente
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("""UPDATE planos_2027 SET status='erro',
+                      erro='O plano demorou mais do que o esperado. Tente gerar de novo.'
+                   WHERE cliente_id=%s AND status='processing' AND pedido_em < NOW() - INTERVAL '10 minutes'""", (cli["id"],))
+    conn.commit()
+    cur.execute("SELECT * FROM planos_2027 WHERE cliente_id=%s", (cli["id"],))
+    p = cur.fetchone()
+    cur.close(); conn.close()
+    if not p:
+        return jsonify({"status": "none"})
+    return jsonify({"status": p["status"], "dados": p["dados"] or {}, "erro": p["erro"] or "",
+                    "savedAt": p["saved_at"].isoformat() if p["saved_at"] else None})
+
+@app.route("/api/2027/plano/gerar", methods=["POST"])
+@cliente_required
+def c27_plano_gerar():
+    cli = request.cliente
+    if _bloqueado(("plano", cli["id"]), 4, 3600):
+        return _erro("Muitas tentativas. Tente novamente mais tarde.", "limite-ip", 429)
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT empresa, segmento, site, dados FROM diagnosticos_2027 WHERE cliente_id=%s AND status='ready'", (cli["id"],))
+        d = cur.fetchone()
+        if not d:
+            return _erro("Revise o seu diagnóstico antes de montar o plano.", "sem-diagnostico", 409)
+        cur.execute("""INSERT INTO planos_2027 (cliente_id, status) VALUES (%s, 'processing')
+                       ON CONFLICT (cliente_id) DO UPDATE SET status='processing', erro='', pedido_em=NOW()
+                       WHERE planos_2027.status='erro' RETURNING id""", (cli["id"],))
+        novo = cur.fetchone()
+        if not novo:
+            return _erro("O seu plano já foi criado. Abra a tela para editar.", "ja-existe", 409)
+        conn.commit()
+    finally:
+        cur.close(); conn.close()
+    dados = d["dados"] if isinstance(d["dados"], dict) else {}
+    threading.Thread(target=_rodar_plano, args=(novo["id"], d["empresa"], d["segmento"], d["site"], dados), daemon=True).start()
+    return jsonify({"status": "processing"}), 201
+
+@app.route("/api/2027/plano", methods=["PUT"])
+@cliente_required
+def c27_plano_salvar():
+    cli = request.cliente
+    dados = (request.get_json(silent=True) or {}).get("dados")
+    if not isinstance(dados, dict):
+        return _erro("Dados inválidos.", "dados")
+    limpo = _plano_limpar(dados)
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("""UPDATE planos_2027 SET dados=%s, saved_at=NOW()
+                   WHERE cliente_id=%s AND status='ready' RETURNING saved_at""", (_Json(limpo), cli["id"]))
+    r = cur.fetchone()
+    conn.commit(); cur.close(); conn.close()
+    if not r:
+        return _erro("O plano ainda não está pronto.", "sem-plano", 409)
     return jsonify({"savedAt": r["saved_at"].isoformat()})
 
 @app.route("/api/2027/avisos", methods=["GET"])
