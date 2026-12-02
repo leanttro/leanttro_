@@ -763,6 +763,82 @@
 @media(max-width:520px){#app-painel .user-name{display:none}}
 @media(prefers-reduced-motion:reduce){#app-painel .spinner{animation:none;border-top-color:#e6d9ff;border-right-color:#6518ee}
 #app-painel *{transition-duration:.01ms!important}}
+/* ===== Plano de 90 dias: matrizes em post-its + kanban ===== */
+#app-painel .pl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+#app-painel .pl-tabs{display:inline-flex;background:#f3eaff;border-radius:16px;padding:5px;gap:4px}
+#app-painel .pl-tab{border:0;background:transparent;border-radius:12px;padding:12px 20px;font:inherit;font-weight:850;font-size:17px;color:#4b1fa8;cursor:pointer;min-height:48px}
+#app-painel .pl-tab[aria-pressed="true"]{background:#fff;color:#160d35;box-shadow:0 2px 8px rgba(62,20,126,.14)}
+#app-painel .pl-status{margin:0}
+#app-painel .pl-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#app-painel .pl-pill{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;min-height:44px;font:inherit;font-size:16px;font-weight:800;color:#4b1fa8;cursor:pointer}
+#app-painel .pl-pill[aria-pressed="true"]{background:#6518ee;border-color:#6518ee;color:#fff}
+#app-painel .pl-frase{margin:0 0 16px;color:var(--muted);font-size:17px;max-width:70ch}
+#app-painel .pl-tab:focus-visible,#app-painel .pl-pill:focus-visible,#app-painel .pl-add:focus-visible,#app-painel .pl-addcard:focus-visible,#app-painel .pl-mv:focus-visible,#app-painel .pl-del:focus-visible,#app-painel .pl-mover:focus-visible,#app-painel .pl-grip:focus-visible{outline:3px solid #6518ee;outline-offset:2px}
+
+#app-painel .pl-mesa{display:grid;gap:16px;padding:18px;border:1.5px solid var(--line);border-radius:22px;background-color:#faf7ff;background-image:radial-gradient(#dccdf7 1.2px,transparent 1.3px);background-size:22px 22px;margin-bottom:28px}
+#app-painel .pl-quad{grid-template-columns:1fr 1fr}
+#app-painel .pl-p7{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+#app-painel .pl-canvas{grid-template-columns:1fr}
+@media(min-width:1000px){
+  #app-painel .pl-canvas{grid-template-columns:repeat(10,1fr);grid-template-areas:
+    "par par ati ati pro pro rel rel seg seg"
+    "par par rec rec pro pro can can seg seg"
+    "cus cus cus cus cus rev rev rev rev rev"}
+  #app-painel .pl-a-parcerias{grid-area:par}#app-painel .pl-a-atividades{grid-area:ati}#app-painel .pl-a-recursos{grid-area:rec}
+  #app-painel .pl-a-proposta{grid-area:pro}#app-painel .pl-a-relacionamento{grid-area:rel}#app-painel .pl-a-canais{grid-area:can}
+  #app-painel .pl-a-segmentos{grid-area:seg}#app-painel .pl-a-custos{grid-area:cus}#app-painel .pl-a-receitas{grid-area:rev}
+}
+@media(max-width:699px){#app-painel .pl-quad{grid-template-columns:1fr}#app-painel .pl-mesa{padding:12px}}
+
+#app-painel .pl-bloco{display:flex;flex-direction:column;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;min-height:160px;min-width:0}
+#app-painel .pl-bloco header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#app-painel .pl-bloco h3{font-size:18px;font-weight:900;margin:0;line-height:1.2}
+#app-painel .pl-bloco header p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.3}
+#app-painel .pl-add{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #7725f5;background:#fff;color:#681be8;font:inherit;font-size:26px;font-weight:700;line-height:1;cursor:pointer}
+#app-painel .pl-add:hover:not(:disabled){background:#f6efff}
+#app-painel .pl-add:disabled{opacity:.4;cursor:not-allowed}
+#app-painel .pl-notas,#app-painel .pl-cards{display:flex;flex-direction:column;gap:12px;flex:1;border-radius:12px;padding:3px;min-height:60px}
+#app-painel .pl-notas.sobre,#app-painel .pl-cards.sobre{outline:2.5px dashed #6518ee;background:#f3eaff}
+#app-painel .pl-vazio{margin:auto;text-align:center;color:var(--muted);font-size:15px;padding:8px}
+
+#app-painel [data-tom=mint]{--tom:#c6f0d8}#app-painel [data-tom=pink]{--tom:#ffd0df}#app-painel [data-tom=blue]{--tom:#cde4ff}
+#app-painel [data-tom=peach]{--tom:#ffdcc0}#app-painel [data-tom=yellow]{--tom:#fff1a1}#app-painel [data-tom=lilac]{--tom:#e2d3ff}
+#app-painel .pl-nota{background:var(--tom,#fff1a1);border-radius:6px 6px 16px 6px;padding:12px 12px 8px;box-shadow:0 7px 12px -7px rgba(40,10,90,.4);transition:rotate .15s,box-shadow .15s}
+#app-painel .pl-nota:nth-child(3n+1){rotate:-.9deg}#app-painel .pl-nota:nth-child(3n+2){rotate:.7deg}#app-painel .pl-nota:nth-child(3n){rotate:-.3deg}
+#app-painel .pl-nota:focus-within{rotate:0deg;box-shadow:0 0 0 3px #6518ee,0 10px 16px -8px rgba(40,10,90,.45)}
+#app-painel .pl-nota.arrastando,#app-painel .pl-card.arrastando{opacity:.45}
+#app-painel .pl-nota textarea,#app-painel .pl-card textarea{display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:1.4;color:#160d35;padding:0;min-height:24px;outline:none}
+#app-painel .pl-nota textarea::placeholder,#app-painel .pl-card textarea::placeholder{color:#6d6385}
+#app-painel .pl-ctl{display:flex;align-items:center;gap:8px;margin-top:6px;opacity:0;transition:opacity .15s}
+#app-painel .pl-nota:hover .pl-ctl,#app-painel .pl-nota:focus-within .pl-ctl{opacity:1}
+@media(hover:none){#app-painel .pl-ctl{opacity:1}}
+#app-painel .pl-grip{cursor:grab;padding:4px 6px;font-weight:900;letter-spacing:-2px;color:#4b1fa8;user-select:none;font-size:16px;border-radius:6px}
+#app-painel .pl-grip:active{cursor:grabbing}
+#app-painel .pl-mover{flex:1;min-width:0;max-width:150px;font:inherit;font-size:13px;min-height:34px;border:1px solid rgba(22,13,53,.25);border-radius:8px;background:rgba(255,255,255,.65);color:#160d35;padding:2px 6px}
+#app-painel .pl-del{margin-left:auto;border:0;background:transparent;font:inherit;font-size:22px;line-height:1;min-width:36px;min-height:36px;border-radius:8px;color:#5b1fc0;cursor:pointer}
+#app-painel .pl-del:hover{background:rgba(255,255,255,.7)}
+
+#app-painel .pl-prog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:14px}
+#app-painel .pl-prog-bar{flex:1 1 220px;max-width:420px;height:12px;border-radius:99px;background:#e9dcff;overflow:hidden}
+#app-painel .pl-prog-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(110deg,#8737ff,#5a08df);transition:width .25s}
+#app-painel .pl-prog p{margin:0;font-weight:800;font-size:16px}
+#app-painel .pl-kanban{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:28px}
+@media(min-width:900px){#app-painel .pl-kanban{grid-template-columns:repeat(3,1fr);align-items:start}}
+#app-painel .pl-col{background:#f3eaff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#app-painel .pl-col header{display:flex;align-items:center;justify-content:space-between}
+#app-painel .pl-col h3{margin:0;font-size:19px;font-weight:900}
+#app-painel .pl-count{background:#fff;border-radius:99px;min-width:30px;text-align:center;font-weight:900;font-size:15px;padding:3px 10px;color:#4b1fa8}
+#app-painel .pl-card{background:#fff;border:1.5px solid var(--line);border-left:6px solid #8d4cff;border-radius:14px;padding:12px;box-shadow:0 6px 14px -8px rgba(62,20,126,.35)}
+#app-painel .pl-card[data-mes="2"]{border-left-color:#3aa6ff}#app-painel .pl-card[data-mes="3"]{border-left-color:#2fbf8b}
+#app-painel .pl-card:focus-within{box-shadow:0 0 0 3px #6518ee}
+#app-painel .pl-cardctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+#app-painel .pl-cardctl .pl-mover{flex:none;max-width:none;background:#faf7ff}
+#app-painel .pl-mv{width:38px;height:38px;border-radius:10px;border:1.5px solid #7725f5;background:#fff;color:#681be8;font:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer}
+#app-painel .pl-mv:disabled{opacity:.3;cursor:not-allowed}
+#app-painel .pl-cardctl .pl-grip{margin-right:auto}
+#app-painel .pl-addcard{border:2px dashed #b99af0;background:transparent;border-radius:14px;padding:12px;min-height:48px;font:inherit;font-weight:850;font-size:16px;color:#5b1fc0;cursor:pointer}
+#app-painel .pl-addcard:hover{background:#fff}
+@media(prefers-reduced-motion:reduce){#app-painel .pl-nota{transition:none}#app-painel .pl-prog-bar span{transition:none}}
 #app-painel h1{max-width:none}
 .auth-check{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.4;margin:4px 0 8px;color:inherit}.auth-check input{margin-top:3px;flex:none}
 
@@ -1047,7 +1123,10 @@ const api = (function () {
     requestAnalysis: function (d) { return call('POST', '/analises', { site: d.site, empresa: d.empresa, segmento: d.segmento }); },
     getDiagnostic: function () { return call('GET', '/diagnostico'); },           // status: none | processing | ready
     saveDraft: function (dados) { return call('PUT', '/diagnostico/rascunho', { dados: dados || {} }); },
-    listNotices: function () { return call('GET', '/avisos'); }
+    listNotices: function () { return call('GET', '/avisos'); },
+    getPlan: function () { return call('GET', '/plano'); },                       // status: none | processing | ready | erro
+    generatePlan: function () { return call('POST', '/plano/gerar', {}); },
+    savePlan: function (dados) { return call('PUT', '/plano', { dados: dados || {} }); }
   };
 
   window.LeanttroAPI = api;
@@ -1403,14 +1482,14 @@ const ICON = {
 };
 
 /* Salvamento automático do rascunho: "Salvo às HH:MM" */
-function makeSaver(getData, statusEl){
+function makeSaver(getData, statusEl, send){
   let t = null, dirty = false;
   const saver = {
     async flush(){
       clearTimeout(t);
       if (!dirty) return;
       dirty = false;
-      try { const r = await api.saveDraft(getData()); statusEl.textContent = 'Salvo às ' + hhmm(r.savedAt); }
+      try { const r = await (send || api.saveDraft)(getData()); statusEl.textContent = 'Salvo às ' + hhmm(r.savedAt); }
       catch (e) { statusEl.textContent = 'Não foi possível salvar agora. Tente de novo.'; }
     },
     touch(){ dirty = true; statusEl.textContent = 'Salvando…'; clearTimeout(t); t = setTimeout(() => saver.flush(), 700); }
@@ -1632,12 +1711,231 @@ async function renderConteudo(root, ctx){
 }
 
 /* ---------- Tela 4: Plano de 90 dias ---------- */
+const MATRIZES = [
+  { id: 'swot', nome: 'SWOT', layout: 'quad', frase: 'Um retrato da sua empresa por dentro (forças e fraquezas) e por fora (oportunidades e ameaças).', blocos: [
+    { id: 'forcas', t: 'Forças', d: 'O que você faz bem', tom: 'mint' },
+    { id: 'fraquezas', t: 'Fraquezas', d: 'O que precisa melhorar', tom: 'pink' },
+    { id: 'oportunidades', t: 'Oportunidades', d: 'O que o mercado oferece', tom: 'blue' },
+    { id: 'ameacas', t: 'Ameaças', d: 'O que pode atrapalhar', tom: 'peach' }] },
+  { id: 'bcg', nome: 'Matriz BCG', layout: 'quad', frase: 'Seus serviços e produtos em quatro grupos, para decidir onde investir e o que repensar.', blocos: [
+    { id: 'estrela', t: 'Estrela', d: 'Vende muito e cresce', tom: 'yellow' },
+    { id: 'interrogacao', t: 'Interrogação', d: 'Promete, mas é incerto', tom: 'lilac' },
+    { id: 'vaca', t: 'Vaca leiteira', d: 'Vende bem e dá lucro', tom: 'mint' },
+    { id: 'abacaxi', t: 'Abacaxi', d: 'Vende pouco e cresce pouco', tom: 'peach' }] },
+  { id: 'canvas', nome: 'Business Model Canvas', layout: 'canvas', frase: 'Seu negócio inteiro em uma página: para quem vende, o que entrega e como ganha dinheiro.', blocos: [
+    { id: 'parcerias', t: 'Parcerias', d: 'Quem ajuda você a entregar', tom: 'lilac' },
+    { id: 'atividades', t: 'Atividades principais', d: 'O que você faz todo dia', tom: 'blue' },
+    { id: 'recursos', t: 'Recursos principais', d: 'O que você precisa ter', tom: 'blue' },
+    { id: 'proposta', t: 'Proposta de valor', d: 'O que você entrega de melhor', tom: 'yellow' },
+    { id: 'relacionamento', t: 'Relacionamento', d: 'Como você trata o cliente', tom: 'pink' },
+    { id: 'canais', t: 'Canais', d: 'Como chega até eles', tom: 'pink' },
+    { id: 'segmentos', t: 'Clientes', d: 'Para quem você vende', tom: 'mint' },
+    { id: 'custos', t: 'Custos', d: 'Quanto sai', tom: 'peach' },
+    { id: 'receitas', t: 'Receitas', d: 'Quanto entra', tom: 'mint' }] },
+  { id: 'p7', nome: 'Marketing 7Ps', layout: 'p7', frase: 'Sete pontos que formam a estratégia de marketing, sem deixar nenhuma peça de fora.', blocos: [
+    { id: 'produto', t: 'Produto', d: 'O que você vende', tom: 'yellow' },
+    { id: 'preco', t: 'Preço', d: 'Quanto custa', tom: 'mint' },
+    { id: 'praca', t: 'Praça', d: 'Onde vende', tom: 'blue' },
+    { id: 'promocao', t: 'Promoção', d: 'Como divulga', tom: 'pink' },
+    { id: 'pessoas', t: 'Pessoas', d: 'Quem atende', tom: 'lilac' },
+    { id: 'processos', t: 'Processos', d: 'Como o trabalho acontece', tom: 'peach' },
+    { id: 'evidencia', t: 'Evidência física', d: 'O que o cliente vê e sente', tom: 'blue' }] }
+];
+const COLUNAS = [{ id: 'fazer', t: 'A fazer' }, { id: 'andando', t: 'Em andamento' }, { id: 'feito', t: 'Feito' }];
+const planoUI = { aba: 'matrizes', mat: 'swot', mes: 0 };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const MAX_NOTAS = 12, MAX_CARTOES = 40;
+
 async function renderPlano(root, ctx){
-  heroSlot.replaceChildren(heroSlim('Plano de 90 dias'));
+  heroSlot.replaceChildren(heroSlim('Plano de 90 dias', 'Suas matrizes preenchidas e as ações dos próximos 90 dias. Edite, arraste e acrescente o que quiser.'));
+  const [diag, plano] = await Promise.all([api.getDiagnostic(), api.getPlan()]);
+  if (!ctx.alive()) return;
+  if (plano.status === 'ready') return planoPronto(root, ctx, plano);
+  if (plano.status === 'processing') return planoProcessando(root, ctx);
+  if (diag.status !== 'ready') {
+    return root.append(el('section', { class: 'panel empty' }, svg(ICON.plano),
+      el('h2', { text: 'Disponível depois do seu diagnóstico' }),
+      el('p', { class: 'hint', text: 'Primeiro revise o seu diagnóstico. Depois, o plano de ação aparece aqui.' }),
+      el('div', { class: 'actions', style: 'justify-content:center' }, el('button', { type: 'button', class: 'pbtn', onclick: () => go('diagnostico') }, 'Ir para meu diagnóstico'))));
+  }
+  planoSemPlano(root, ctx, plano.erro);
+}
+
+function planoSemPlano(root, ctx, erro){
+  const msg = el('p', { class: 'msg bad', role: 'alert', hidden: !erro, text: erro || '' });
+  const btn = el('button', { type: 'button', class: 'pbtn', text: erro ? 'Tentar de novo' : 'Montar meu plano' });
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.hidden = true;
+    try { await api.generatePlan(); render(); }
+    catch (e) { msg.textContent = e.message; msg.hidden = false; btn.disabled = false; }
+  });
   root.append(el('section', { class: 'panel empty' }, svg(ICON.plano),
-    el('h2', { text: 'Disponível depois do seu diagnóstico' }),
-    el('p', { class: 'hint', text: 'Primeiro revise o seu diagnóstico. Depois, o plano de ação aparece aqui.' }),
-    el('div', { class: 'actions', style: 'justify-content:center' }, el('button', { type: 'button', class: 'pbtn', onclick: () => go('diagnostico') }, 'Ir para meu diagnóstico'))));
+    el('h2', { text: 'Seu diagnóstico está pronto' }),
+    el('p', { class: 'hint', text: 'Vamos usar as suas respostas para preencher SWOT, BCG, Canvas e 7Ps e sugerir ações para os 90 dias. Tudo pode ser editado depois.' }),
+    msg, el('div', { class: 'actions', style: 'justify-content:center' }, btn)));
+}
+
+async function planoProcessando(root, ctx){
+  root.append(el('section', { class: 'panel form-card', 'aria-labelledby': 'h-plano' },
+    el('div', { class: 'spinner', 'aria-hidden': 'true' }),
+    el('h2', { id: 'h-plano', text: 'Estamos montando o seu plano' }),
+    el('p', { role: 'status', 'aria-live': 'polite', text: 'Isso leva só alguns instantes. Você pode esperar aqui ou voltar depois: o plano fica guardado.' })));
+  while (ctx.alive()) {
+    await wait(2000);
+    if (!ctx.alive()) return;
+    const p = await api.getPlan().catch(() => null);
+    if (p && p.status !== 'processing') { render(); return; }
+  }
+}
+
+function planoPronto(root, ctx, plano){
+  const dados = plano.dados || {};
+  const P = { quadros: dados.quadros || {}, cartoes: Array.isArray(dados.cartoes) ? dados.cartoes : [] };
+  MATRIZES.forEach(m => {
+    const q = P.quadros[m.id] = P.quadros[m.id] || {};
+    m.blocos.forEach(b => { if (!Array.isArray(q[b.id])) q[b.id] = []; });
+  });
+  const status = el('p', { class: 'save-line pl-status', role: 'status', 'aria-live': 'polite',
+    text: plano.savedAt ? 'Salvo às ' + hhmm(plano.savedAt) : 'Suas alterações são salvas automaticamente.' });
+  const saver = state.saver = makeSaver(() => P, status, api.savePlan);
+  const area = el('div', { class: 'pl-area' });
+  let arrasto = null;
+  const mudou = () => saver.touch();
+  const fit = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+  const fimArrasto = () => { arrasto = null; area.querySelectorAll('.arrastando,.sobre').forEach(x => x.classList.remove('arrastando', 'sobre')); };
+
+  function draw(foco, alt){
+    area.textContent = '';
+    area.append(planoUI.aba === 'matrizes' ? vistaMatrizes() : vistaQuadro());
+    area.querySelectorAll('textarea').forEach(fit);
+    if (foco) {
+      const t = area.querySelector(foco);
+      if (t && !t.disabled) t.focus();
+      else if (alt) { const a = area.querySelector(alt); if (a) a.focus(); }
+    }
+  }
+  function barra(){
+    const aba = (id, t) => el('button', { type: 'button', class: 'pl-tab', 'aria-pressed': String(planoUI.aba === id),
+      onclick: () => { planoUI.aba = id; draw(); } }, t);
+    return el('div', { class: 'pl-bar' },
+      el('div', { class: 'pl-tabs', role: 'group', 'aria-label': 'Escolha a visão do plano' }, aba('matrizes', 'Matrizes'), aba('quadro', 'Quadro de 90 dias')),
+      status);
+  }
+  function zonaDeSoltar(zona, tipo, aoSoltar){
+    zona.addEventListener('dragover', e => { if (arrasto && arrasto.tipo === tipo) { e.preventDefault(); zona.classList.add('sobre'); } });
+    zona.addEventListener('dragleave', e => { if (!zona.contains(e.relatedTarget)) zona.classList.remove('sobre'); });
+    zona.addEventListener('drop', e => { e.preventDefault(); if (arrasto && arrasto.tipo === tipo) { const id = arrasto.id; fimArrasto(); aoSoltar(id); } });
+  }
+  function alca(item, tipo, alvo, rotulo){
+    const g = el('span', { class: 'pl-grip', draggable: 'true', title: rotulo, 'aria-hidden': 'true' }, '⋮⋮');
+    g.addEventListener('dragstart', e => {
+      arrasto = { tipo, id: item.id };
+      e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id);
+      e.dataTransfer.setDragImage(alvo(), 24, 16);
+      alvo().classList.add('arrastando');
+    });
+    g.addEventListener('dragend', fimArrasto);
+    return g;
+  }
+
+  /* ----- Matrizes ----- */
+  function vistaMatrizes(){
+    const m = MATRIZES.find(x => x.id === planoUI.mat) || MATRIZES[0];
+    return el('div', null, barra(),
+      el('div', { class: 'pl-pills', role: 'group', 'aria-label': 'Escolha a matriz' },
+        MATRIZES.map(x => el('button', { type: 'button', class: 'pl-pill', 'aria-pressed': String(x.id === m.id), onclick: () => { planoUI.mat = x.id; draw(); } }, x.nome))),
+      el('p', { class: 'pl-frase', text: m.frase }),
+      el('div', { class: 'pl-mesa pl-' + m.layout }, m.blocos.map(b => blocoEl(m, b))));
+  }
+  function moverNota(m, nid, destino){
+    const q = P.quadros[m.id];
+    if (q[destino].some(n => n.id === nid)) return;
+    if (q[destino].length >= MAX_NOTAS) return info('Quadro cheio', 'Cada quadro comporta até ' + MAX_NOTAS + ' post-its. Apague algum para mover este.');
+    let nota = null;
+    for (const b of m.blocos) { const i = q[b.id].findIndex(n => n.id === nid); if (i > -1) { nota = q[b.id].splice(i, 1)[0]; break; } }
+    if (!nota) return;
+    q[destino].push(nota);
+    mudou(); draw('[data-nid="' + nid + '"] textarea');
+  }
+  function blocoEl(m, b){
+    const notas = P.quadros[m.id][b.id];
+    const add = el('button', { type: 'button', class: 'pl-add', 'aria-label': 'Adicionar post-it em ' + b.t, title: notas.length >= MAX_NOTAS ? 'Limite de ' + MAX_NOTAS + ' post-its neste quadro' : null,
+      disabled: notas.length >= MAX_NOTAS,
+      onclick: () => { const n = { id: uid(), t: '' }; notas.push(n); draw('[data-nid="' + n.id + '"] textarea'); } }, '+');
+    const corpo = el('div', { class: 'pl-notas' }, notas.map(n => notaEl(m, b, n)),
+      notas.length ? null : el('p', { class: 'pl-vazio', text: 'Use o + para começar.' }));
+    zonaDeSoltar(corpo, 'nota', id => moverNota(m, id, b.id));
+    return el('section', { class: 'pl-bloco pl-a-' + b.id, 'aria-label': b.t },
+      el('header', null, el('div', null, el('h3', { text: b.t }), el('p', { text: b.d })), add), corpo);
+  }
+  function notaEl(m, b, n){
+    const ta = el('textarea', { rows: '1', maxlength: '300', placeholder: 'Escreva aqui…', 'aria-label': 'Post-it em ' + b.t });
+    ta.value = n.t;
+    ta.addEventListener('input', () => { n.t = ta.value; fit(ta); mudou(); });
+    const sel = el('select', { class: 'pl-mover', 'aria-label': 'Mover post-it para' },
+      m.blocos.map(x => el('option', { value: x.id, selected: x.id === b.id }, x.t)));
+    sel.addEventListener('change', () => moverNota(m, n.id, sel.value));
+    const del = el('button', { type: 'button', class: 'pl-del', 'aria-label': 'Apagar post-it', title: 'Apagar',
+      onclick: () => { const l = P.quadros[m.id][b.id]; l.splice(l.indexOf(n), 1); mudou(); draw('[aria-label="Adicionar post-it em ' + b.t + '"]'); } }, '×');
+    const nota = el('div', { class: 'pl-nota', 'data-tom': b.tom, 'data-nid': n.id }, ta,
+      el('div', { class: 'pl-ctl' }, alca(n, 'nota', () => nota, 'Arraste para outro quadro'), sel, del));
+    return nota;
+  }
+
+  /* ----- Quadro de 90 dias ----- */
+  function vistaQuadro(){
+    const total = P.cartoes.length, feitos = P.cartoes.filter(c => c.col === 'feito').length;
+    const pct = total ? Math.round(feitos / total * 100) : 0;
+    const filtros = [[0, 'Todos os meses'], [1, 'Mês 1'], [2, 'Mês 2'], [3, 'Mês 3']].map(([v, t]) =>
+      el('button', { type: 'button', class: 'pl-pill', 'aria-pressed': String(planoUI.mes === v), onclick: () => { planoUI.mes = v; draw(); } }, t));
+    return el('div', null, barra(),
+      el('div', { class: 'pl-prog' },
+        el('div', { class: 'pl-prog-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': 'Progresso do plano' },
+          el('span', { style: 'width:' + pct + '%' })),
+        el('p', { text: total ? feitos + ' de ' + total + ' ações feitas' : 'Nenhuma ação ainda' })),
+      el('div', { class: 'pl-pills', role: 'group', 'aria-label': 'Filtrar por mês' }, filtros),
+      el('div', { class: 'pl-kanban' }, COLUNAS.map(colEl)));
+  }
+  function colEl(col){
+    const cards = P.cartoes.filter(c => c.col === col.id && (!planoUI.mes || c.mes === planoUI.mes));
+    const lista = el('div', { class: 'pl-cards' }, cards.map(cartaoEl),
+      cards.length ? null : el('p', { class: 'pl-vazio', text: 'Arraste uma ação para cá.' }));
+    zonaDeSoltar(lista, 'cartao', id => { const c = P.cartoes.find(x => x.id === id); if (c) { c.col = col.id; mudou(); draw(); } });
+    const add = el('button', { type: 'button', class: 'pl-addcard',
+      onclick: () => {
+        if (P.cartoes.length >= MAX_CARTOES) return info('Limite de ações', 'O plano comporta até ' + MAX_CARTOES + ' ações. Apague alguma para criar outra.');
+        const c = { id: uid(), t: '', mes: planoUI.mes || 1, col: col.id };
+        P.cartoes.push(c); draw('[data-cid="' + c.id + '"] textarea');
+      } }, '+ Adicionar ação');
+    return el('section', { class: 'pl-col', 'aria-label': col.t },
+      el('header', null, el('h3', { text: col.t }), el('span', { class: 'pl-count', text: String(cards.length) })), lista, add);
+  }
+  function irCol(c, dir){
+    const i = COLUNAS.findIndex(x => x.id === c.col) + dir;
+    if (i < 0 || i >= COLUNAS.length) return;
+    c.col = COLUNAS[i].id; mudou();
+    draw('[data-cid="' + c.id + '"] [data-act="' + (dir < 0 ? 'ant' : 'prox') + '"]', '[data-cid="' + c.id + '"] textarea');
+  }
+  function cartaoEl(c){
+    const ta = el('textarea', { rows: '1', maxlength: '200', placeholder: 'Descreva a ação…', 'aria-label': 'Ação' });
+    ta.value = c.t;
+    ta.addEventListener('input', () => { c.t = ta.value; fit(ta); mudou(); });
+    const mes = el('select', { class: 'pl-mover', 'aria-label': 'Mês da ação' },
+      [1, 2, 3].map(v => el('option', { value: String(v), selected: v === c.mes }, 'Mês ' + v)));
+    mes.addEventListener('change', () => { c.mes = +mes.value; mudou(); draw(); });
+    const ant = el('button', { type: 'button', class: 'pl-mv', 'data-act': 'ant', 'aria-label': 'Mover para a coluna anterior', disabled: c.col === COLUNAS[0].id, onclick: () => irCol(c, -1) }, '‹');
+    const prox = el('button', { type: 'button', class: 'pl-mv', 'data-act': 'prox', 'aria-label': 'Mover para a próxima coluna', disabled: c.col === COLUNAS[COLUNAS.length - 1].id, onclick: () => irCol(c, 1) }, '›');
+    const del = el('button', { type: 'button', class: 'pl-del', 'aria-label': 'Apagar ação', title: 'Apagar',
+      onclick: () => { P.cartoes.splice(P.cartoes.indexOf(c), 1); mudou(); draw(); } }, '×');
+    const card = el('div', { class: 'pl-card', 'data-cid': c.id, 'data-mes': String(c.mes) }, ta,
+      el('div', { class: 'pl-cardctl' }, alca(c, 'cartao', () => card, 'Arraste para outra coluna'), mes, ant, prox, del));
+    return card;
+  }
+
+  root.append(
+    el('div', { class: 'note-box' }, 'A IA montou este primeiro rascunho com base no seu diagnóstico e pode errar. Corrija, apague e escreva os seus próprios post-its. Tudo é salvo sozinho.'),
+    area);
+  draw();
 }
 
 /* ---------- Lista de telas: para criar uma nova, adicione um item ---------- */
