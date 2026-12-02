@@ -503,6 +503,19 @@ html.locked,html.locked body{overflow:hidden;height:100%}
  .rv{flex:0 0 84%;scroll-snap-align:start}.rv-nav{display:flex}
 }
 @media(max-width:600px){.rv-head{flex-wrap:wrap}.rv-google{margin-left:0;width:100%;justify-content:center}.leadform{padding:22px 18px}.fq-item summary{font-size:15px}}
+
+/* ===== SEÇÃO PLANEJAMENTO 2027 ===== */
+.p27{padding:58px 0;background:linear-gradient(120deg,#190d2d 0%,#3b1a8f 62%,#702cff 100%);color:#fff}
+.p27-in{display:flex;align-items:center;justify-content:space-between;gap:34px;flex-wrap:wrap}
+.p27-txt{max-width:640px}
+.p27 h2{font:900 clamp(26px,3.2vw,38px)/1.14 Manrope;letter-spacing:-1.3px;margin:14px 0 10px}
+.p27 h2 span{color:#c7a6ff}
+.p27 p{margin:0;font-size:14px;line-height:1.7;color:#e3d6ff}
+.p27-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.p27-chips span{font-size:11px;font-weight:700;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.p27-btn{flex:none;display:inline-flex;align-items:center;gap:9px;background:#fff;color:#4a1fb8;font-weight:800;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding:17px 28px;border-radius:40px;box-shadow:0 12px 32px rgba(0,0,0,.28);transition:transform .2s}
+.p27-btn:hover{transform:translateY(-2px)}
+@media(max-width:760px){.p27{padding:46px 0}.p27-btn{width:100%;justify-content:center}}
 </style>
 <noscript><style>#stage{display:none}html.locked,html.locked body{overflow:auto;height:auto}</style></noscript>
 </head>
@@ -669,7 +682,7 @@ html.locked,html.locked body{overflow:hidden;height:100%}
   <nav class="menu nav-links" id="navLinks" aria-label="Principal">
 <a href="/sites">Sites</a><a href="/plataformas">Plataformas</a>
 <div class="dd" id="ddSol"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ddMenu">Soluções <svg class="dd-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<div class="dd-menu" id="ddMenu"><a href="/postagem-otimizada">Postagem Otimizada</a><a href="/redes-sociais">Redes Sociais</a><a href="/solucoes-graficas">Soluções Gráficas</a></div></div>
+<div class="dd-menu" id="ddMenu"><a href="/postagem-otimizada">Postagem Otimizada</a><a href="/redes-sociais">Redes Sociais</a><a href="/solucoes-graficas">Soluções Gráficas</a><a href="/2027?de=home-menu">Planejamento 2027</a></div></div>
 <a href="/loja">Loja</a><a href="/conteudo">Conteúdo</a>
 </nav>
   <a class="nav-wa" href="https://wa.me/5511913324827?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Leanttro." target="_blank" rel="noopener">WhatsApp</a>
@@ -717,6 +730,18 @@ html.locked,html.locked body{overflow:hidden;height:100%}
    <article class="svc-card reveal"><span class="svc-num">05</span><div class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></div><h3>Sistemas sob medida</h3><p>Cadastro, login, agenda e funções desenhadas para o processo do seu negócio.</p><ul><li>Levantamento do seu processo</li><li>Proposta com escopo e prazo</li><li>White-label no seu servidor</li></ul><div class="svc-price">a partir de R$ 3.000</div></article>
    <article class="svc-card reveal"><span class="svc-num">06</span><div class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-3 9h7L8 22l3-9H4l9-11Z"/></svg></div><h3>Automação e IA</h3><p>Integrações, disparos e inteligência artificial para tirar o trabalho repetitivo do seu dia.</p><ul><li>CRM, leads e disparos</li><li>Conteúdo e imagens com IA</li><li>Integração com WhatsApp</li></ul><div class="svc-price">sob orçamento</div></article>
   </div>
+ </div>
+</section>
+
+<section class="p27" id="planejamento-2027" aria-labelledby="p27Title">
+ <div class="container p27-in">
+  <div class="p27-txt reveal">
+   <span class="eyebrow">NOVO · GRATUITO</span>
+   <h2 id="p27Title">Prepare seu negócio para <span>2027</span></h2>
+   <p>Crie sua conta, informe o site da sua empresa e receba um diagnóstico feito por IA: segmento, público, serviços e presença digital. Você revisa tudo e usa como base para o seu planejamento.</p>
+   <div class="p27-chips"><span>Diagnóstico do seu site</span><span>Métodos explicados em português simples</span><span>Sem custo</span></div>
+  </div>
+  <a class="p27-btn" href="/2027?de=home-secao">Fazer meu diagnóstico grátis <span aria-hidden="true">→</span></a>
  </div>
 </section>
 
@@ -842,17 +867,29 @@ p.onclick=function(){go(-1)};n.onclick=function(){go(1)};t.addEventListener("scr
   var EMAIL_AVISO='c39916a29952e2b6e71f44db3900992f'; // FormSubmit, mesmo aviso por e-mail da /sites
   var f=document.getElementById('leadForm'); if(!f) return;
   var btn=document.getElementById('lfBtn'), msg=document.getElementById('lfMsg');
+  function atrib(){
+    var s={},q=null;
+    try{s=JSON.parse(sessionStorage.getItem('lt_atrib')||'{}')}catch(e){s={}}
+    try{q=new URLSearchParams(location.search)}catch(e){}
+    if(q){['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid'].forEach(function(k){if(q.get(k))s[k]=q.get(k)})}
+    if(!s.ref&&document.referrer){try{var hn=new URL(document.referrer).hostname;if(hn&&hn!==location.hostname)s.ref=hn}catch(e){}}
+    try{sessionStorage.setItem('lt_atrib',JSON.stringify(s))}catch(e){}
+    s.origem=s.gclid?'google-ads':(s.utm_source?String(s.utm_source).toLowerCase().slice(0,40):(s.ref?('ref:'+s.ref).slice(0,40):'direto'));
+    return s;
+  }
   function say(t,c){msg.textContent=t;msg.className='lf-msg '+(c||'')}
   function avisoEmail(d){
     return fetch('https://formsubmit.co/ajax/'+EMAIL_AVISO,{method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({_subject:'Novo lead pelo site Leanttro',_template:'table',_captcha:'false',
-        Formulario:'Home',Nome:d.nome,WhatsApp:d.telefone,Interesse:d.interesse,Origem:d.origem})
+        Formulario:'Home',Nome:d.nome,WhatsApp:d.telefone,Interesse:d.interesse,Origem:d.origem,Campanha:d.utm_campaign||'',Pagina:location.pathname})
     }).then(function(r){return r.ok}).catch(function(){return false});
   }
   function salvaBanco(d){
     return fetch(LEADS_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({nome:d.nome,telefone:d.telefone,email:'',empresa:'',origem:d.origem,interesse:d.interesse})
+      body:JSON.stringify({nome:d.nome,telefone:d.telefone,email:'',empresa:'',origem:d.origem,interesse:d.interesse,
+        formulario:'home',pagina:location.pathname,utm_source:d.utm_source,utm_medium:d.utm_medium,utm_campaign:d.utm_campaign,
+        utm_content:d.utm_content,utm_term:d.utm_term,gclid:d.gclid,ref:d.ref})
     }).then(function(r){return r.ok}).catch(function(){return false});
   }
   f.addEventListener('submit',function(e){
@@ -862,8 +899,10 @@ p.onclick=function(){go(-1)};n.onclick=function(){go(1)};t.addEventListener("scr
     if(nome.length<2){say('Digite seu nome.','err');f.nome.focus();return}
     if(tel.length<10||tel.length>13){say('Digite o WhatsApp com DDD, por exemplo (11) 91234-5678.','err');f.telefone.focus();return}
     btn.disabled=true; say('Enviando...');
-    var d={nome:nome,telefone:f.telefone.value.trim(),interesse:f.interesse.value,
-           origem:/[?&]gclid=/.test(location.search)?'google-ads':'home'};
+    var a=atrib();
+    var d={nome:nome,telefone:f.telefone.value.trim(),interesse:f.interesse.value,origem:a.origem,
+           utm_source:a.utm_source||'',utm_medium:a.utm_medium||'',utm_campaign:a.utm_campaign||'',
+           utm_content:a.utm_content||'',utm_term:a.utm_term||'',gclid:a.gclid||'',ref:a.ref||''};
     Promise.all([salvaBanco(d),avisoEmail(d)]).then(function(r){
       if(r[0]||r[1]){
         try{gtag('event','form_lead',{event_category:'lead',event_label:d.interesse});
