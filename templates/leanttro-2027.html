@@ -605,13 +605,13 @@
 #app-painel .pn-hero:before,#app-painel .pn-hero:after{content:"";position:absolute;pointer-events:none;transform:skewX(-39deg)}
 #app-painel .pn-hero:before{width:190px;height:520px;right:31%;top:-90px;background:linear-gradient(180deg,#6d25d866,#6d25d800)}
 #app-painel .pn-hero:after{width:95px;height:520px;right:7%;top:-90px;background:linear-gradient(180deg,#a35bff55,#a35bff00)}
-#app-painel .pn-hero-inner{max-width:1320px;margin:auto;padding:clamp(28px,5vw,56px) 5.5% clamp(70px,9vw,120px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(8px,2vw,30px);position:relative;z-index:2}
+#app-painel .pn-hero-inner{max-width:1320px;margin:auto;padding:clamp(28px,5vw,56px) 5.5% calc(clamp(54px,8vw,110px) + 26px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(8px,2vw,30px);position:relative;z-index:2}
 #app-painel .pn-hero-copy h1{font-size:clamp(42px,5.2vw,70px);line-height:1;letter-spacing:-.045em;margin:0 0 8px;font-weight:900;max-width:none}
 #app-painel .pn-hero-copy h1:focus{outline:none}
 #app-painel .pn-hero-copy h2{font-size:clamp(23px,3.2vw,44px);line-height:1.08;letter-spacing:-.035em;margin:0 0 16px;font-weight:850}
 #app-painel .pn-hero-copy h2 span{color:#bd83ff;display:block}
 #app-painel .pn-hero-copy p{font-size:clamp(16px,1.45vw,20px);line-height:1.45;max-width:520px;margin:0;color:#f1e9ff}
-#app-painel .pn-hero-slim .pn-hero-inner{grid-template-columns:1fr;padding-top:38px;padding-bottom:84px}
+#app-painel .pn-hero-slim .pn-hero-inner{grid-template-columns:1fr;padding-top:38px;padding-bottom:calc(clamp(54px,8vw,110px) + 26px)}
 #app-painel .pn-hero-slim h1{font-size:clamp(34px,4.4vw,52px)}
 #app-painel .laptop-wrap{position:relative;display:flex;justify-content:center;align-items:center;margin-right:-4%}
 #app-painel .laptop-svg{width:100%;max-width:620px;height:auto;display:block;overflow:visible}
@@ -721,7 +721,7 @@
 #app-painel .pn-nav a[aria-current="page"]{background:#f3eaff}
 #app-painel .pn-nav a[aria-current="page"]:after{display:none}
 #app-painel .pn-main{padding:22px 17px 110px}
-#app-painel .pn-hero-inner{grid-template-columns:1fr;padding:30px 22px 76px}
+#app-painel .pn-hero-inner{grid-template-columns:1fr;padding:30px 22px 82px}
 #app-painel .pn-hero-copy h1{font-size:46px}
 #app-painel .pn-hero-copy h2{font-size:30px}
 #app-painel .pn-hero-copy p{font-size:18px}
@@ -763,6 +763,33 @@
 @media(max-width:520px){#app-painel .user-name{display:none}}
 @media(prefers-reduced-motion:reduce){#app-painel .spinner{animation:none;border-top-color:#e6d9ff;border-right-color:#6518ee}
 #app-painel *{transition-duration:.01ms!important}}
+#app-painel .pn-fld{margin-bottom:14px;text-align:left}
+#app-painel .pn-fld label{display:block;font-weight:800;font-size:16px;margin-bottom:6px}
+#app-painel .pn-fld input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:17px;min-height:50px;color:#160d35}
+#app-painel .pn-fld input:focus-visible{outline:3px solid #6518ee;outline-offset:1px}
+#app-painel .pn-chk{display:flex;gap:10px;align-items:center;margin:2px 0 12px;font-size:16px;cursor:pointer;text-align:left}
+#app-painel .pn-chk input{width:20px;height:20px}
+#app-painel .pn-modal .pbtn{width:100%}
+.auth-help{font-size:.92rem;line-height:1.45;margin:0 0 12px;color:inherit}
+#app-painel .pn-burger{display:none;flex:none;width:46px;height:46px;border:2px solid #7725f5;border-radius:14px;background:#fff;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#app-painel .pn-burger span{display:block;width:22px;height:3px;border-radius:3px;background:#681be8;transition:transform .2s,opacity .2s}
+#app-painel .pn-burger[aria-expanded="true"]{background:#f3eaff}
+#app-painel .pn-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+#app-painel .pn-burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+#app-painel .pn-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+#app-painel .pn-burger:focus-visible{outline:3px solid #6518ee;outline-offset:2px}
+@media(max-width:760px){
+  #app-painel .pn-user{margin-left:auto}
+  #app-painel .pn-burger{display:inline-flex}
+  #app-painel .pn-nav{top:66px;bottom:auto;flex-direction:column;align-items:stretch;gap:4px;padding:10px 12px 14px;border-top:1px solid #eee8f8;border-bottom:1px solid #dccdf6;box-shadow:0 22px 30px rgba(40,15,90,.2);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s,transform .18s,visibility .18s}
+  #app-painel .pn-nav.open{opacity:1;visibility:visible;transform:none}
+  #app-painel .pn-nav a{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:54px;padding:10px 14px;font-size:18px;text-align:left}
+  #app-painel .pn-nav .lbl-long{display:inline}
+  #app-painel .pn-nav .lbl-short{display:none}
+  #app-painel .pn-main{padding-bottom:36px}
+}
+@media(prefers-reduced-motion:reduce){#app-painel .pn-nav,#app-painel .pn-burger span{transition:none}}
+.auth-forgot{margin:2px 0 10px;font-size:.92rem}
 /* ===== Plano de 90 dias: matrizes em post-its + kanban ===== */
 #app-painel .pl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
 #app-painel .pl-tabs{display:inline-flex;background:#f3eaff;border-radius:16px;padding:5px;gap:4px}
@@ -980,8 +1007,30 @@
               <div class="auth-row"><label for="lg-email">E-mail</label><input type="email" id="lg-email" name="email" autocomplete="email" inputmode="email" required></div>
               <div class="auth-row"><label for="lg-senha">Senha</label>
                 <div class="pw-wrap"><input type="password" id="lg-senha" name="senha" autocomplete="current-password" required><button type="button" class="pw-toggle" aria-controls="lg-senha" aria-pressed="false">Mostrar</button></div></div>
+              <p class="auth-forgot"><button type="button" class="link-btn" id="btn-esqueci">Esqueci minha senha</button></p>
               <p class="auth-msg" role="status" aria-live="polite"></p>
               <button type="submit" class="auth-submit">Entrar no painel <span aria-hidden="true">→</span></button>
+            </form>
+
+            <form id="forgot-form" class="auth-form" novalidate hidden aria-label="Recuperar senha">
+              <div class="hp-field" aria-hidden="true"><label for="fg-site">Deixe este campo vazio</label><input type="text" id="fg-site" name="site_comercial" tabindex="-1" autocomplete="off"></div>
+              <p class="auth-help">Digite o e-mail da sua conta. Enviamos um link para você criar uma nova senha.</p>
+              <div class="auth-row"><label for="fg-email">E-mail</label><input type="email" id="fg-email" name="email" autocomplete="email" inputmode="email" required></div>
+              <p class="auth-msg" role="status" aria-live="polite"></p>
+              <button type="submit" class="auth-submit">Enviar link por e-mail</button>
+              <p class="auth-forgot"><button type="button" class="link-btn" data-voltar-login>Voltar para o login</button></p>
+            </form>
+
+            <form id="reset-form" class="auth-form" novalidate hidden aria-label="Criar nova senha">
+              <div class="hp-field" aria-hidden="true"><label for="rs-site">Deixe este campo vazio</label><input type="text" id="rs-site" name="site_comercial" tabindex="-1" autocomplete="off"></div>
+              <p class="auth-help">Escolha a sua nova senha.</p>
+              <div class="auth-row"><label for="rs-senha">Nova senha <span class="auth-sub">(mínimo 8 caracteres)</span></label>
+                <div class="pw-wrap"><input type="password" id="rs-senha" name="senha" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" aria-controls="rs-senha" aria-pressed="false">Mostrar</button></div></div>
+              <div class="auth-row"><label for="rs-senha2">Repita a nova senha</label>
+                <div class="pw-wrap"><input type="password" id="rs-senha2" name="senha2" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" aria-controls="rs-senha2" aria-pressed="false">Mostrar</button></div></div>
+              <p class="auth-msg" role="status" aria-live="polite"></p>
+              <button type="submit" class="auth-submit">Salvar nova senha</button>
+              <p class="auth-forgot"><button type="button" class="link-btn" data-novo-link>Pedir um novo link</button></p>
             </form>
 
             <p class="privacy-note">Ao criar sua conta você concorda com o uso dos seus dados conforme o <button type="button" class="link-btn" id="open-privacy">aviso de privacidade</button>.</p>
@@ -1060,6 +1109,7 @@
       <span class="user-name" id="user-name"></span><span id="avatar" hidden></span>
       <button type="button" class="pn-out" id="btn-logout">Sair</button>
     </div>
+    <button type="button" class="pn-burger" id="pn-burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </header>
   <div id="hero-slot"></div>
   <main class="pn-main">
@@ -1126,7 +1176,10 @@ const api = (function () {
     listNotices: function () { return call('GET', '/avisos'); },
     getPlan: function () { return call('GET', '/plano'); },                       // status: none | processing | ready | erro
     generatePlan: function () { return call('POST', '/plano/gerar', {}); },
-    savePlan: function (dados) { return call('PUT', '/plano', { dados: dados || {} }); }
+    savePlan: function (dados) { return call('PUT', '/plano', { dados: dados || {} }); },
+    forgotPassword: function (d) { return call('POST', '/auth/esqueci', { email: d.email, site_comercial: d.hp || '' }); },
+    resetPassword: function (d) { return call('POST', '/auth/redefinir', { token: d.token, senha: d.senha }); },
+    changePassword: function (d) { return call('PUT', '/senha', { senha_atual: d.atual, senha_nova: d.nova }); }
   };
 
   window.LeanttroAPI = api;
@@ -1182,12 +1235,14 @@ const isDisposable = email => {
 };
 const tabSignup = document.getElementById('tab-signup'), tabLogin = document.getElementById('tab-login');
 const formSignup = document.getElementById('signup-form'), formLogin = document.getElementById('login-form');
+const formForgot = document.getElementById('forgot-form'), formReset = document.getElementById('reset-form');
 let openedAt = Date.now();
 function showTab(which, focus){
   const login = which === 'login';
   tabSignup.setAttribute('aria-selected', String(!login)); tabLogin.setAttribute('aria-selected', String(login));
   tabSignup.tabIndex = login ? -1 : 0; tabLogin.tabIndex = login ? 0 : -1;
   formSignup.hidden = login; formLogin.hidden = !login;
+  if (formForgot) { formForgot.hidden = true; formReset.hidden = true; }
   openedAt = Date.now();
   if (focus) (login ? tabLogin : tabSignup).focus();
 }
@@ -1236,6 +1291,58 @@ function handleAuth(form, action){
   });
 }
 if (formSignup) { handleAuth(formSignup, 'signup'); handleAuth(formLogin, 'login'); }
+
+// ===== Recuperar senha: pede o link por e-mail e cria a nova senha =====
+let resetToken = '';
+function mostrarForm(qual){
+  formLogin.hidden = qual !== 'login'; formForgot.hidden = qual !== 'forgot'; formReset.hidden = qual !== 'reset';
+}
+function sayIn(form, t, bad){ const m = form.querySelector('.auth-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); }
+if (formForgot) {
+  document.getElementById('btn-esqueci').addEventListener('click', () => {
+    const em = formLogin.elements.email.value.trim();
+    mostrarForm('forgot'); if (em) formForgot.elements.email.value = em;
+    formForgot.elements.email.focus();
+  });
+  formForgot.querySelector('[data-voltar-login]').addEventListener('click', () => { mostrarForm('login'); formLogin.elements.email.focus(); });
+  formReset.querySelector('[data-novo-link]').addEventListener('click', () => { mostrarForm('forgot'); formForgot.elements.email.focus(); });
+  formForgot.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = formForgot.querySelector('.auth-submit');
+    const email = formForgot.elements.email.value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) { sayIn(formForgot, 'Confira o e-mail. Exemplo: nome@empresa.com.br', true); formForgot.elements.email.focus(); return; }
+    btn.disabled = true; sayIn(formForgot, 'Enviando…');
+    try {
+      const r = await api.forgotPassword({ email, hp: formForgot.elements.site_comercial.value });
+      sayIn(formForgot, r.mensagem || 'Pronto! Veja a sua caixa de e-mail.');
+      setTimeout(() => { btn.disabled = false; }, 30000); // evita reenvios em sequência
+    } catch (err) { sayIn(formForgot, err.message || 'Não foi possível enviar agora. Tente de novo.', true); btn.disabled = false; }
+  });
+  formReset.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (formReset.elements.site_comercial.value) return;
+    const btn = formReset.querySelector('.auth-submit');
+    const s1 = formReset.elements.senha.value, s2 = formReset.elements.senha2.value;
+    if (s1.length < 8) { sayIn(formReset, 'A senha precisa ter pelo menos 8 caracteres.', true); formReset.elements.senha.focus(); return; }
+    if (s1 !== s2) { sayIn(formReset, 'As duas senhas não são iguais.', true); formReset.elements.senha2.focus(); return; }
+    btn.disabled = true; sayIn(formReset, 'Salvando…');
+    try {
+      await api.resetPassword({ token: resetToken, senha: s1 });
+      sayIn(formReset, 'Senha alterada! Abrindo seu painel…');
+      location.hash = api.config.painelHash;
+    } catch (err) { sayIn(formReset, err.message || 'Não foi possível salvar agora. Tente de novo.', true); btn.disabled = false; }
+  });
+  // Chegou pelo link do e-mail (?redefinir=...): guarda o código, limpa o endereço e abre a tela de nova senha.
+  try {
+    const q = new URLSearchParams(location.search), t = q.get('redefinir');
+    if (t && /^[\w-]{20,80}$/.test(t)) {
+      resetToken = t; q.delete('redefinir');
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+      showTab('login'); mostrarForm('reset');
+      setTimeout(() => { formReset.scrollIntoView({ behavior: 'smooth', block: 'center' }); formReset.elements.senha.focus({ preventScroll: true }); }, 400);
+    }
+  } catch (e) {}
+}
 // Cabeçalho conforme sessão: "Entrar" vira "Meu painel" (e volta ao sair).
 function syncSession(session){
   document.querySelectorAll('[data-auth-link]').forEach(a => {
@@ -1249,7 +1356,8 @@ function syncSession(session){
 }
 // Ao voltar do painel (Sair), os formulários de acesso voltam limpos.
 function resetAuth(){
-  [formSignup, formLogin].forEach(f => {
+  if (formForgot && (!formForgot.hidden || !formReset.hidden)) showTab('login');
+  [formSignup, formLogin, formForgot, formReset].forEach(f => {
     if (!f) return;
     f.reset();
     const m = f.querySelector('.auth-msg'); m.textContent = ''; m.classList.remove('bad');
@@ -1576,10 +1684,49 @@ async function renderInicio(root, ctx){
         el('div', { class: 'profile' }, el('div', { class: 'avatar' }, svg(AVATAR)), el('div', null, el('h3', { text: session.nome }), el('p', { text: session.email }))),
         el('div', { class: 'acc-actions' },
           el('button', { type: 'button', class: 'obtn', onclick: () => info('Editar meus dados', 'A edição dos dados da conta será ligada ao sistema na próxima etapa.') }, 'Editar meus dados'),
-          el('button', { type: 'button', class: 'obtn', onclick: () => info('Alterar senha', 'A troca de senha será ligada ao sistema na próxima etapa.') }, 'Alterar senha')))),
+          el('button', { type: 'button', class: 'obtn', onclick: () => modalSenha(session) }, 'Alterar senha')))),
     el('section', { class: 'support' }, svg(SUP_ICON),
       el('div', null, el('h2', { text: 'Precisa de ajuda?' }), el('p', { text: 'Fale com a gente pelo WhatsApp.' })),
       el('button', { type: 'button', class: 'wpp', onclick: () => WHATSAPP_URL ? window.open(WHATSAPP_URL, '_blank', 'noopener') : info('Atendimento Leanttro', 'Em breve o botão abrirá o WhatsApp da Leanttro.') }, svg(WPP_ICON), 'Falar agora')));
+}
+
+/* ---------- Alterar senha (janela) ---------- */
+function modalSenha(session){
+  const msg = el('p', { class: 'msg', role: 'status', 'aria-live': 'polite' });
+  const campo = (id, rot, auto) => el('div', { class: 'pn-fld' }, el('label', { for: id, text: rot }),
+    el('input', { type: 'password', id, name: id, autocomplete: auto, required: true }));
+  const mostrar = el('input', { type: 'checkbox', id: 'sn-mostrar' });
+  const salvar = el('button', { type: 'submit', class: 'pbtn', text: 'Salvar nova senha' });
+  const say = (t, bad) => { msg.textContent = t; msg.className = 'msg' + (bad ? ' bad' : ''); };
+  const form = el('form', { novalidate: true },
+    campo('sn-atual', 'Senha atual', 'current-password'),
+    campo('sn-nova', 'Nova senha (mínimo 8 caracteres)', 'new-password'),
+    campo('sn-conf', 'Repita a nova senha', 'new-password'),
+    el('label', { class: 'pn-chk', for: 'sn-mostrar' }, mostrar, 'Mostrar senhas'),
+    msg, salvar);
+  mostrar.addEventListener('change', () => form.querySelectorAll('input[type=password],input[data-pw]').forEach(i => { i.type = mostrar.checked ? 'text' : 'password'; i.dataset.pw = '1'; }));
+  const esqueci = el('button', { type: 'button', class: 'obtn', text: 'Esqueci a senha atual' });
+  esqueci.addEventListener('click', async () => {
+    esqueci.disabled = true; say('Enviando…');
+    try { await api.forgotPassword({ email: session.email }); say('Enviamos um link para ' + session.email + '. Veja também a caixa de spam.'); }
+    catch (e) { say(e.message, true); esqueci.disabled = false; }
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const atual = form.elements['sn-atual'].value, nova = form.elements['sn-nova'].value, conf = form.elements['sn-conf'].value;
+    if (!atual) { say('Digite a senha atual.', true); form.elements['sn-atual'].focus(); return; }
+    if (nova.length < 8) { say('A nova senha precisa ter pelo menos 8 caracteres.', true); form.elements['sn-nova'].focus(); return; }
+    if (nova !== conf) { say('As duas senhas novas não são iguais.', true); form.elements['sn-conf'].focus(); return; }
+    salvar.disabled = true; say('Salvando…');
+    try { await api.changePassword({ atual, nova }); say('Senha alterada. Enviamos um aviso para o seu e-mail.'); setTimeout(() => pnModal.close(), 2200); }
+    catch (err) { say(err.message || 'Não foi possível alterar agora. Tente de novo.', true); salvar.disabled = false; }
+  });
+  pnModal.textContent = '';
+  pnModal.append(el('h2', { id: 'pn-modal-t', text: 'Alterar senha' }), form, esqueci,
+    el('button', { type: 'button', class: 'obtn', text: 'Cancelar', onclick: () => pnModal.close() }));
+  pnModal.setAttribute('aria-labelledby', 'pn-modal-t');
+  pnModal.showModal();
+  form.elements['sn-atual'].focus();
 }
 
 /* ---------- Tela 2: Meu diagnóstico ---------- */
@@ -1951,6 +2098,18 @@ const nav = document.getElementById('nav');
 function go(id){ state.screen = id; render(); }
 SCREENS.forEach(s => nav.append(el('a', { href: '#painel', 'data-id': s.id, onclick: e => { e.preventDefault(); go(s.id); } }, svg(s.icone),
   el('span', { class: 'lbl-long', text: s.titulo }), el('span', { class: 'lbl-short', text: s.curto }))));
+
+const burger = document.getElementById('pn-burger');
+function fechaMenu(){ nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Abrir menu'); }
+burger.addEventListener('click', e => {
+  e.stopPropagation();
+  const aberto = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(aberto)); burger.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+});
+nav.addEventListener('click', fechaMenu);
+document.addEventListener('click', e => { if (!nav.contains(e.target)) fechaMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenu(); });
+window.matchMedia('(min-width:761px)').addEventListener('change', fechaMenu);
 
 let firstRender = true;
 async function render(){
