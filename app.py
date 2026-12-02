@@ -37,6 +37,7 @@ DB_URL       = os.environ["DATABASE_URL"]        # postgresql://user:pass@host:p
 JWT_SECRET   = os.environ["JWT_SECRET"]          # string aleatória segura
 MP_TOKEN     = os.environ["MP_ACCESS_TOKEN"]     # Access Token do Mercado Pago
 GROQ_KEY     = os.environ["GROQ_API_KEY"]        # Chave da Groq
+GROQ_MODEL   = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")  # trocar sem deploy: variável GROQ_MODEL
 
 # ─── HELPERS ──────────────────────────────────────────────────────────────────
 def get_db():
@@ -1038,9 +1039,10 @@ feirasderua.com.br com 328 mil impressões em 3 meses, guiadorodizio.com.br rank
                 "Content-Type": "application/json"
             },
             json={
-                "model": "llama-3.3-70b-versatile",
+                "model": GROQ_MODEL,
+                "reasoning_effort": "low",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 800,
+                "max_tokens": 2500,
                 "temperature": 0.7
             },
             timeout=30
@@ -2163,9 +2165,10 @@ def metricas_ia_analise():
                 "Content-Type" : "application/json",
             },
             json={
-                "model"      : "llama-3.3-70b-versatile",
+                "model"      : GROQ_MODEL,
+                "reasoning_effort": "low",
                 "temperature": 0.5,
-                "max_tokens" : 300,
+                "max_tokens" : 1500,
                 "messages"   : [
                     {"role": "system", "content": "Você é um analista de marketing digital direto e prático. Responda em português do Brasil."},
                     {"role": "user",   "content": prompt},
@@ -2543,12 +2546,14 @@ def _analisar_ia(empresa, segmento, host, pag):
                   'Dados:\n' + json.dumps(contexto, ensure_ascii=False))
         r = req_ext.post("https://api.groq.com/openai/v1/chat/completions",
                          headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
-                         json={"model": "llama-3.3-70b-versatile", "temperature": 0.3, "max_tokens": 900,
+                         json={"model": GROQ_MODEL, "reasoning_effort": "low", "temperature": 0.3, "max_tokens": 2500,
                                "response_format": {"type": "json_object"},
                                "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": prompt}]},
                          timeout=45)
         if r.status_code in (413, 429) or (r.status_code >= 400 and "tokens" in r.text.lower()):
             ultimo = r.text[:200]; continue
+        if r.status_code >= 400:
+            print("[diagnóstico 2027] Groq", r.status_code, r.text[:300], flush=True)
         r.raise_for_status()
         j = json.loads(r.json()["choices"][0]["message"]["content"])
         out = {}
